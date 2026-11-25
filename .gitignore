@@ -1,0 +1,15 @@
+/*
+!.gitignore
+!LICENSE
+!go.mod
+!go.sum
+!cmd/
+!src/
+!spec/
+!tests/
+!results/
+!legal/
+!.github/
+!.githooks/
+*.md
+!README.md
