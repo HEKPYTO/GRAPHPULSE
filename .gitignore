@@ -1,0 +1,17 @@
+/*
+/graphpulse
+/data/
+!.gitignore
+!LICENSE
+!go.mod
+!go.sum
+!cmd/
+!src/
+!spec/
+!tests/
+!results/
+!scripts/
+!.github/
+!.githooks/
+*.md
+!README.md
