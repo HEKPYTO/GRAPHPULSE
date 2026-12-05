@@ -1,7 +1,7 @@
 {
-  "version": "v0.1.0-dev",
+  "version": "v0.1.0-rc1",
   "protocol_version": "0.1",
-  "code_commit": "e1eaaa8e1852fa3046a8c694e52ac979b458cb25",
+  "code_commit": "889d2bd62d89ff5244c6ec67d040707f2cc8a0c7",
   "input": {
     "sha256": "932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1",
     "edges": 14484,
@@ -10,13 +10,13 @@
   },
   "memory": {
     "budget_edges": 1447,
-    "declared_rss_mb": 256
+    "budget_rss_mb": 256
   },
   "window": {
-    "index": 3,
-    "edges": 2500,
-    "start_edge": 12000,
-    "end_edge": 14500
+    "index": 5,
+    "edges": 100000,
+    "start_edge": 500001,
+    "end_edge": 600000
   },
   "seed": 42,
   "bins": [
@@ -129,16 +129,16 @@
   },
   "alert": {
     "fired": true,
-    "window": 3,
-    "start_edge": 12000,
-    "end_edge": 14500,
-    "window_edges": 2500,
-    "budget_edges": 1447,
-    "seed": 42,
-    "distance": 0.372,
+    "window": 5,
+    "start_edge": 500001,
+    "end_edge": 600000,
+    "window_edges": 100000,
+    "budget_edges": 10000,
+    "seed": 12,
+    "distance": 2.7583734116672844,
     "threshold": 0.2,
     "baseline_windows": 4,
-    "warning": ""
+    "warning": "structural drift only; this alert identifies no entity and renders no verdict about one"
   },
   "verdict": "PASS",
   "verdict_reasons": []

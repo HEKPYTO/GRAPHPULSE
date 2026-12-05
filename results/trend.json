@@ -3,7 +3,7 @@
   "edges": 14484,
   "skipped": 0,
   "label": "SNAP ca-GrQc, public collaboration network",
-  "code_commit": "e1eaaa8e1852fa3046a8c694e52ac979b458cb25",
+  "code_commit": "889d2bd62d89ff5244c6ec67d040707f2cc8a0c7",
   "estimator_config": {
     "p_head": 0.2,
     "p_tail": 0.02,

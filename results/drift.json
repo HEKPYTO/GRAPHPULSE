@@ -2,7 +2,7 @@
   "fired": true,
   "window": 5,
   "start_edge": 500001,
-  "end_edge": 599999,
+  "end_edge": 600000,
   "window_edges": 100000,
   "budget_edges": 10000,
   "seed": 12,
