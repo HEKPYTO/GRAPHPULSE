@@ -1,0 +1,96 @@
+GRAPHPULSE PHASE 0 EVIDENCE TEMPLATE
+
+Version: 0.1 (draft, pending owner sign-off)
+Date: 2026-12-05
+Status: PENDING. Every field below is a placeholder. No gate has been
+evaluated. No result is asserted as fact by this template.
+
+1. Protocol version and sign-off record
+
+Clean-room protocol version: [PENDING: version number]
+Protocol date: [PENDING: YYYY-MM-DD]
+Owner signer name: [PENDING: signer full name]
+Owner signature: [PENDING: actual signature]
+Sign-off date: [PENDING: YYYY-MM-DD]
+Gate 1 verdict: [PENDING: PASS / FAIL / NOT-RUN]
+Note: gate 1 passes only with a signed clean-room protocol.
+
+2. Counsel note placeholder
+
+Counsel reviewer: [PENDING: name or firm]
+Review date: [PENDING: YYYY-MM-DD]
+Counsel note: [PENDING: no counsel opinion has been obtained; insert the
+verbatim note when provided]
+Status: PENDING. Do not treat this placeholder as a legal opinion.
+
+3. Analyst record slots (five)
+
+Slot 1
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Consent obtained: [PENDING: yes / no]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Evidence reference: [PENDING: record ID or link]
+Slot 1 verdict: [PENDING: PASS / FAIL]
+
+Slot 2
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Consent obtained: [PENDING: yes / no]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Evidence reference: [PENDING: record ID or link]
+Slot 2 verdict: [PENDING: PASS / FAIL]
+
+Slot 3
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Consent obtained: [PENDING: yes / no]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Evidence reference: [PENDING: record ID or link]
+Slot 3 verdict: [PENDING: PASS / FAIL]
+
+Slot 4
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Consent obtained: [PENDING: yes / no]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Evidence reference: [PENDING: record ID or link]
+Slot 4 verdict: [PENDING: PASS / FAIL]
+
+Slot 5
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Consent obtained: [PENDING: yes / no]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Evidence reference: [PENDING: record ID or link]
+Slot 5 verdict: [PENDING: PASS / FAIL]
+
+4. Gate verdict fields
+
+The four verdicts are PASS, FAIL, INCONCLUSIVE, and NOT-RUN.
+
+Gate 1, signed clean-room protocol: [PENDING: PASS / FAIL / NOT-RUN]
+
+Gate 2, five of five analysts name a real decision changed by binned clustering
+drift: [PENDING: PASS / FAIL / INCONCLUSIVE / NOT-RUN]
+
+Rule: INCONCLUSIVE is permitted only for undersized evidence, meaning fewer
+than five valid or complete analyst records. It must never be used to hide a
+FAIL. NOT-RUN means the gate was not attempted. Both gates are binary kill
+gates for release.
+
+5. Owner release approval placeholder
+
+Owner name: [PENDING: signer full name]
+Approval decision: [PENDING: approve / withhold release]
+Approval date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Release tag: [PENDING: v0.1.0-rc1]
+Condition: release requires gate 1 PASS, gate 2 PASS, and this approval
+recorded.
+
+6. Preprint and venue statement
+
+The reference paper arXiv:2609.23489v1 is a preprint. GRAPHPULSE claims no
+venue acceptance, including no VLDB 2027 acceptance. No claim in this template
+asserts otherwise.

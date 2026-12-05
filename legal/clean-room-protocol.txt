@@ -1,0 +1,112 @@
+GRAPHPULSE CLEAN-ROOM PROTOCOL
+
+Version: 0.1 (draft, pending owner signature)
+Date: 2026-12-05
+Status: PENDING owner sign-off. Kill gate 1 is not passed until the attestation
+in section 9 is signed.
+
+1. Purpose and scope
+
+This protocol governs every person who extracts algorithm facts or writes,
+reviews, or verifies GRAPHPULSE code. It applies from the start of Phase 0 work
+through release. Its purpose is to keep the GRAPHPULSE implementation free of
+BOLIDE source code, figures, notebooks, and any derivative of them. GRAPHPULSE
+is a bounded-memory one-pass graph-structure drift monitor inspired by the
+published BOLIDE algorithm description. This is a legal boundary, not a style
+guide. It covers all source files, notes, specs, logs, tests, and generated
+artifacts in the GRAPHPULSE repository.
+
+2. Source facts and legal boundary
+
+The reference paper is arXiv:2609.23489v1. It is a preprint. The project claims
+no venue acceptance, including no claim of VLDB 2027 acceptance. The BOLIDE
+repository has no license. The paper is licensed CC BY-NC-ND 4.0. Algorithms
+and theorem statements are not copyrightable, but the paper text and figures
+and the BOLIDE C++ source are. No permission to reuse code or figures has been
+granted. Nothing in this protocol grants such permission.
+
+3. Allowed inputs
+
+3.1 Published theorem statements from the paper, including claims and bounds.
+
+3.2 Pseudocode as published in the paper, read for algorithm facts only.
+
+3.3 Parameter semantics and reported qualitative trends as published.
+
+3.4 Public dataset metadata: graph names, edge counts, source URLs, and
+checksums used for test planning. No raw edge data is an allowed input.
+
+4. Prohibited inputs
+
+4.1 BOLIDE C++ source files, headers, or any excerpt of them.
+
+4.2 Variable names, flag spellings, or code structure taken from BOLIDE.
+
+4.3 Paper figures, plots, images, or tables reproduced from the paper.
+
+4.4 Notebook cells from BOLIDE or the paper, including .ipynb files.
+
+4.5 Translations or adaptations of BOLIDE source into Go or any language.
+
+4.6 Private communication with BOLIDE authors or any unpublished material.
+
+4.7 Any unattributed number presented as a GRAPHPULSE measurement.
+
+5. Roles
+
+5.1 Spec extractor. Reads only allowed inputs. Writes the spec note and the
+provenance log. Cites the source of every algorithm fact.
+
+5.2 Implementer. Writes code from the spec note only. Must not read BOLIDE
+source, paper figures, or notebooks.
+
+5.3 Verifier. Compares the implementation against the spec note and checks the
+provenance log. Must be independent of the implementer.
+
+5.4 Owner. Signs this protocol, resolves breach reports, and approves release.
+
+6. Process
+
+6.1 Extract algorithm facts into a numbered spec note. Each fact cites its
+source location in the paper.
+
+6.2 Record every algorithm fact in the provenance log with source, extractor,
+and date.
+
+6.3 The implementer implements from the spec note only. No other source may be
+consulted by the implementer.
+
+6.4 The verifier compares the implementation against the spec note, not against
+paper figures or BOLIDE source.
+
+6.5 A mismatch is reported to the owner. It is not silently corrected from a
+prohibited input.
+
+7. Evidence retention
+
+Retain the signed protocol, the spec note, the provenance log, verifier notes,
+and any breach report for the life of the project. Keep them under version
+control in the repository and record the commit SHA for each. An algorithm
+fact without a retained provenance entry is not admissible as a basis for code.
+
+8. Clean-room breach handling
+
+8.1 If a prohibited input is read or copied, stop work immediately.
+
+8.2 Report to the owner what was accessed, when, by whom, and which artifacts
+may be affected.
+
+8.3 Quarantine affected artifacts. Do not ship them.
+
+8.4 The owner decides remediation. A breach is not waived by the person who
+caused it. If the boundary changes, issue a new protocol version and re-sign.
+
+9. Attestation block
+
+Name: [PENDING: signer full name]
+Role: [PENDING: owner or authorized signer]
+Date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Counsel review status: [PENDING: no counsel opinion obtained]
+Protocol version signed: [PENDING: version number at signature]
+Kill gate 1 verdict: [PENDING: PASS / FAIL / NOT-RUN]
