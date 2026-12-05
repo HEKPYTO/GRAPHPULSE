@@ -1,0 +1,371 @@
+CLEAN-ROOM SPECIFICATION NOTE: BOLIDE ONE-PASS ESTIMATOR
+Source boundary: arXiv:2609.23489v1 paper.txt only, plus GRAPHPULSE repo docs.
+No reference source code, figures, notebooks, or unpublished material was used.
+Every algorithm fact carries a fact number Fnnn. Provenance for each fact is in
+spec/provenance.txt. OPEN marks a question the paper does not settle. DERIVED marks
+a statement reconstructed from the published text rather than quoted from it.
+
+1. Scope and definitions
+F001 The input is a simple undirected graph G = (V,E), |V| = n, |E| = m. Edges
+are insertions observed one at a time in arbitrary order as a stream Sigma.
+The algorithm has no prior knowledge of the graph, processes each edge
+irrevocably, cannot revisit past edges, and makes one pass.
+
+F002 A triangle is a set of three distinct vertices whose three pairwise edges
+all appear in E. A triangle is incident to a vertex in the set; such a triangle
+is a local triangle for that vertex.
+
+F003 For vertex v, d_v is its degree and t_v is the number of incident
+triangles. The local clustering coefficient is LCC(v) = t_v / binom(d_v,2).
+The denominator is the number of wedges, or 2-paths, centered at v.
+
+F004 D_G is the set of degrees d > 1 realized in the graph. Vertices of degree
+zero and one are ignored because they cannot participate in a triangle. For a
+degree set D, V_D is the set of vertices with degree in D; C(D) is |V_D|;
+T(D) is the sum of t_v over V_D. Delta_V(D) is the maximum t_v in V_D and
+Delta_E(D) is the maximum number of those triangles adjacent to one edge.
+
+F005 NDCC(D) is the node average of LCC over V_D, that is, the sum of LCC(v)
+for v in V_D divided by C(D).
+
+F006 WDCC(D) is the wedge average, that is, T(D) divided by the sum of
+binom(d_v,2) over V_D. When D is all of D_G, WDCC(D) is the global clustering
+coefficient, also called transitivity.
+
+F007 The paper restricts D to meaningful contiguous intervals D = [L,U)
+intersected with the positive integers, with L < U and U = Theta(L).
+
+F008 "With high probability" means probability at least 1 - 1/n^c for a
+constant c >= 1. The tilde notation hides poly-logarithmic factors in n.
+
+2. Head sampling
+F009 A hash function maps each vertex uniformly into [0,1]. On the first
+appearance of vertex u, u is admitted to the head degree map S_h exactly when
+hash[u] < p_h. The event has probability p_h.
+
+F010 Once admitted, a head node is tracked with an exact degree counter. The
+counter starts at 1 on the admitting edge and increments on every later edge
+incident to that node. No correction is applied to head degrees.
+
+F011 Head membership is decided once, at first occurrence, and never changes.
+This is why head aggregation can be merged into a single pass without changing
+the degrees or triangle estimates of the two-pass construction.
+
+3. Tail sampling
+F012 If u is not yet in the tail degree map S_t, it is inserted with value 1
+with probability p_t; if it is already present, its counter increments. This
+is sample-and-hold: tracking starts only at the first admitted edge, and each
+edge is admitted independently with probability p_t.
+
+F013 The value in S_t before correction is a raw count r. Edges incident to the
+node before the first admitted edge are missed. Their number has a truncated
+geometric distribution, so a correction term ell(r) is added back to account
+for how late tracking started.
+
+F014 The published correction is printed at Algorithm 1 line 9 and Algorithm 5
+line 19. In the exact linear order of the extracted text it reads: ell(r) =
+ceil((1 - p_t - (1-p_t)^r + 1 - r p_t (1-p_t)^r) / (p_t (1 - (1-p_t)^r))).
+DERIVED: the "+ 1" belongs to the exponent of (1-p_t)^(r+1), so the expression
+is ell(r) = ceil((1 - p_t - (1-p_t)^(r+1) - r p_t (1-p_t)^r) /
+(p_t (1 - (1-p_t)^r))), equivalently ceil((1-p_t)/p_t -
+r (1-p_t)^r / (1 - (1-p_t)^r)). The fraction bar and exponent grouping are not
+visible in the extracted text; the algebraic reading is consistent with the
+published bound ell(r) <= 1/p_t.
+
+F015 The inverse correction finds the integer r satisfying stored_value =
+r - ell(r) and replaces the stored value by r. The paper states the correction
+is implemented by binary search over r. The corrected integer is used as the
+estimated degree, and the estimator uses its ceiling form ceil(d^v).
+
+F016 The loss satisfies 0 <= ell(r) <= ceil((1-p_t)/p_t) <= 1/p_t. By Lemma
+C.1, a node with raw count below roughly (1-eps)*tau gets a corrected degree
+at most tau, and a node with true degree at least tau has corrected degree
+within (1 +/- eps) of its true degree with high probability.
+
+F017 The theoretical threshold is tau = 1/(eps p_t) for eps in (0,1/2). The
+tail sample contains every vertex of degree at least tau with high probability.
+
+4. Edge samples
+F018 The two-pass construction keeps head main sample M_h and tail main sample
+M_t for edges incident to a node in S_h or S_t respectively, and head auxiliary
+sample A_h and tail auxiliary sample A_t for edges with no endpoint in the
+respective node set. The four samples use independent fixed probabilities
+p^M_h, p^M_t, p^A_h, p^A_t.
+
+F019 Auxiliary samples exist because an edge that will later close a triangle
+may arrive before either endpoint is admitted to S_h or S_t. With main samples
+alone that edge is dropped, giving a systematic undercount. The auxiliary
+samples recover those triangles.
+
+F020 BOLIDE replaces independent fixed-probability sampling with reservoir
+sampling. Four reservoirs have budgets B^M_h, B^A_h, B^M_t, B^A_t. The stored
+edge count is bounded at every time by the sum of these four budgets, not only
+in expectation.
+
+F021 Four counters h, t, a_h, a_t are initialized to zero. They count candidate
+edges seen so far for the head main, tail main, head auxiliary and tail
+auxiliary reservoirs respectively.
+
+F022 The reservoir update, SEReservoir, inserts the incoming edge when the
+sample is not full. Once full, it accepts the edge with probability M/s, where
+M is the budget and s is the candidate counter, and evicts one existing edge
+chosen uniformly at random. The counter s is then incremented.
+
+F023 Reservoir sampling keeps a uniform sample over all edges seen so far at
+any point in the stream. That uniformity is the stated reason the triangle
+counter remains correct under reservoir sampling.
+
+F024 For fixed-probability sampling, a budget B^M_h = p^M_h m' would match the
+expected main head sample size, where m' is the number of edges incident to a
+head node. Since m' is unknown online, BOLIDE fixes budgets instead.
+
+F025 For each arriving edge, head and tail classifications are independent.
+An edge goes to M_h if either endpoint is in S_h, else to A_h; independently it
+goes to M_t if either endpoint is in S_t, else to A_t. Membership is tested
+against the current node maps at arrival time.
+
+5. Triangle counting
+F026 Triangle counting runs before the current edge is inserted into any
+sample. The two-pass version calls CountTriangles for the head samples and then
+for the tail samples on every incoming edge.
+
+F027 CountTriangles builds Adj_M and Adj_A lists for both endpoints, forms
+N(u) and N(v) as unions of the main and auxiliary neighbor lists, and loops
+over common neighbors w in the intersection. Such a w closes a triangle with
+the incoming edge.
+
+F028 In the fixed-probability version, when both non-closing edges are in the
+main sample, T^ is initialized to zero for u, v and w if needed, and each of
+the three entries is incremented by 1/(p^M)^2.
+
+F029 When exactly one non-closing edge is in the main sample and the other is
+in the auxiliary sample, each of the three triangle entries is incremented by
+1/(p^M p^A).
+
+F030 DERIVED from the absence of a third branch in Algorithm 3: the
+fixed-probability two-pass counter does not increment when both non-closing
+edges are in the auxiliary sample. Such triangles are not counted in that
+version.
+
+F031 The one-pass tail modification counts those triangles too. When both
+non-closing edges are in the tail auxiliary sample A_t, the increment is
+1/(p^A_t)^2. This removes the systematic undercount caused by late tail
+admission.
+
+F032 Lemma 5.1 states that the one-pass and two-pass node-degree maps S_t are
+identical, and that when p^M_t = p^A_t the triangle maps T^t are identical too.
+The proof uses the principle of deferred decisions and compares the sampling
+event for each triangle edge.
+
+F033 The one-pass version may hold triangle counters for nodes whose degrees
+are never known. Those counters are wasted and discarded. The paper reports an
+empirical wasted-counter factor of 0 to 2.2 times the needed counters in the
+main text and 0 to 2.24 in Appendix E.2.
+
+F034 CTReservoir takes the incoming edge, a main sample S with budget M_s and
+counter s, an auxiliary sample A with budget M_a and counter a, and a triangle
+map T^.
+
+F035 CTReservoir forms adjacency lists in S and A for u and v, takes their
+unions, then iterates over w in the intersection of the two unions. It
+initializes T^[u], T^[v] and T^[w] to zero when absent.
+
+F036 CTReservoir uses three probability cases. Both edges in S gives p =
+min(1, M_s/s) times min(1, (M_s-1)/(s-1)). Both edges in A gives the analogous
+product with M_a and a. One edge in each gives min(1, M_s/s) times
+min(1, M_a/a). All three triangle entries are incremented by 1/p.
+
+F037 Algorithm 5 calls CTReservoir for the head pair and then the tail pair on
+every edge, before either reservoir update. Section 5.1 explicitly notes that
+CTReservoir counts triangles whose two edges are in the tail auxiliary sample.
+
+F038 OPEN: Algorithm 5 passes a single triangle map T^ to both CTReservoir
+calls, but the algorithm returns T^h and T^t. The extracted pseudocode does not
+show how the two maps are separated.
+
+F039 OPEN: Algorithm 7 has a both-auxiliary case for any sample pair, while the
+prose discusses that case only for tail samples. The paper does not say
+explicitly whether head auxiliary pairs are counted, discarded, or counted and
+later ignored.
+
+6. One-pass merge
+F040 For each edge, the algorithm first updates head membership and degree for
+u, then tail membership and degree for u, and repeats both for v.
+
+F041 Next it runs CTReservoir on the head samples and on the tail samples, using
+adjacency lists assembled from edges sampled earlier in the stream.
+
+F042 Next it tests head membership: if u or v is in S_h it updates M_h through
+SEReservoir, otherwise A_h. It independently tests tail membership and updates
+M_t or A_t in the same way.
+
+F043 Tail triangle counting happens after the tail node maps have been updated
+for the current edge, but triangle counting is decoupled from tail membership:
+triangles closed by edges seen before admission are still counted.
+
+F044 At end of stream the algorithm applies the ell correction to every S_t
+value, builds C_h(d), the number of head nodes with degree exactly d, chooses
+tau, and returns S_h, S_t, T^h, T^t and tau.
+
+F045 Head aggregation is identical to the two-pass algorithm because head
+membership is fixed on first occurrence, and both the exact degree counter and
+the head triangle routine can start at that moment.
+
+7. Estimation
+F046 Estimate takes a degree interval D = [L,U), p_t, S_h with exact degrees,
+T^h, S_t with estimated degrees, and T^t. A missing triangle map entry for a
+sampled node is treated as zero.
+
+F047 The theoretical rule sets tau = 1/(eps p_t) for eps in (0,1/2). If
+L < tau < U, tau is set to U, which forces the head branch.
+
+F048 If tau >= U the head branch is used. Otherwise tau <= L and the tail
+branch is used.
+
+F049 The practical rule in Algorithm 5 sets tau to the largest degree d with
+C_h(d) >= 10. This is adopted from the implementation of headtail and is
+described as giving a smooth empirical transition between the two estimators.
+
+F050 Head NDCC estimate: one over the number of u in S_h with d_u in D, times
+the sum over those u of T^h[u] / binom(d_u,2).
+
+F051 Head WDCC estimate: the sum of T^h[u] over u in S_h with d_u in D, divided
+by the sum of binom(d_u,2) over the same nodes.
+
+F052 Tail NDCC estimate: one over the number of v in S_t with ceil(d^v) in D,
+times the sum over those v of T^t[v] / binom(ceil(d^v),2).
+
+F053 Tail WDCC estimate: the sum of T^t[v] over v in S_t with ceil(d^v) in D,
+divided by the sum of binom(ceil(d^v),2) over the same nodes.
+
+F054 OPEN: both branches divide by a count of sampled nodes in the bin. The
+paper gives no rule for a bin with zero sampled nodes, or for an empty
+triangle-denominator bin.
+
+F055 OPEN: Algorithm 4 defines tau theoretically as 1/(eps p_t), while
+Algorithm 5 defines tau from at least 10 head nodes at a degree. Section 5.1
+also says BOLIDE does not need tau to compute estimates. The extracted text
+does not state which tau the implemented Estimate consumes.
+
+F056 For a tail node with true degree at least tau, the paper defines
+LCC_hat(v) = T^t[v] / binom(ceil(d^v),2) and gives a multiplicative plus
+additive error bound depending on local triangle concentration.
+
+8. Parameters
+F057 The grid search uses p_h in {0.05,0.1,0.15,0.2,0.25,0.3}, p_t in
+{0.025,0.05,0.075} times n/m, and head-tail budget splits
+(0.01,0.09), (0.05,0.05) and (0.09,0.01) times m.
+
+F058 Published defaults are p_h = 0.2, p_t = 0.05 n/m, k_h = B^M_h + B^A_h =
+0.09m, k_t = B^M_t + B^A_t = 0.01m, B^M_h = 0.058m, B^A_h = 0.032m, and
+B^M_t = B^A_t = 0.005m.
+
+F059 The head main-auxiliary split comes from minimizing a simplified variance
+upper bound. For p_h = 0.1 the paper reports B^M_h about 0.56 k_h and B^A_h
+about 0.44 k_h; for p_h = 0.2 it reports about 0.65 k_h and 0.35 k_h. Appendix
+D gives the quadratic coefficients used to solve for the split.
+
+F060 The tail split is B^M_t = B^A_t, derived from a heuristic equal-weight
+assumption over main, auxiliary and mixed triangle configurations. With
+reservoir sampling this is not an instantiation of the theoretical condition
+p^M_t = p^A_t.
+
+F061 With the defaults, total stored edges are 0.1m including duplicates and
+node counters are at most 0.3n in expectation in the worst case.
+
+F062 The theory discussion suggests a small constant p_t such as 0.005 to
+store about one percent of stream edges, while the experiments choose the
+scaled value p_t = 0.05 n/m.
+
+F063 tau is not needed during the stream. The paper says a practitioner can try
+multiple tau values after the stream and inspect the resulting estimates.
+
+9. RHAS metric
+F064 RHAS is a Relative Hausdorff style distance with additive slack in the
+range. It was introduced because multiplicative error alone is too strict for
+tiny clustering values, and because KS distance, chi-square and Lp norms tend
+to ignore the tail of the distribution.
+
+F065 RHAS compares functions f and fhat on a positive integer domain, with
+delta in [0,1), epsilon >= 0 and eta >= 0. The neighborhood N_delta(x) is the
+domain intersected with [(1-delta)x, (1+delta)x].
+
+F066 Two functions are (delta,epsilon,eta)-close when, in both directions, for
+every domain point x there is a point x' in its delta neighborhood with
+absolute difference at most epsilon f(x) + eta, or respectively epsilon
+fhat(x) + eta.
+
+F067 RHAS_{delta,eta}(f,fhat) is the infimum of epsilon values making the two
+functions close. Setting eta = 0 recovers the standard RH distance.
+
+F068 Experiments use logarithmic bins D_i = [2^i, 2^(i+1)), indexed by i, and
+fix delta = 0.1 and eta = 0.001 for the end-of-stream comparison. Other bin
+bases b in {2,1.5,1.2,1.1} are also evaluated.
+
+F069 With delta = 0.1, the delta neighborhood admits adjacent bins only from
+scale i >= 10, that is from degree 2^10. Below that, RHAS enforces strict
+bin-to-bin matching.
+
+F070 The metric compares the exact and estimated NDCC distributions and,
+separately, the exact and estimated WDCC distributions after the stream.
+
+10. Complexity and memory bounds
+F071 Theorem 5.2 gives expected node space of order tilde O of
+(n/eta^2) max over intervals with U <= tau of (1/C(D) + Delta_V(D)/T(D))
+plus m/(epsilon tau), simultaneously for a family of intervals.
+
+F072 The same theorem gives expected edge space of order tilde O of
+(m/epsilon) (eta + max_D Delta_E(D+)/T(D-)), where D+ and D- are the slacked
+intervals used in the tail guarantee.
+
+F073 The head-tail tradeoff is governed by tau = 1/(epsilon p_t). For
+geometric intervals, F_tau is the minimum C(D) among intervals with U <= tau.
+Raising tau lowers tail storage but increases head storage.
+
+F074 Expected tail nodes are bounded by the sum over v of
+1 - (1-p_t)^d_v, at most the sum of min(1, p_t d_v); the paper then uses the
+looser m p_t = m/(epsilon tau) for interpretability.
+
+F075 Worst-case time is O(m d_max(G)), dominated by common-neighbor
+computation for each edge. Adjacency sets are implemented as hash sets and the
+smaller list is iterated. Tail correction is O(m) via binary search.
+
+F076 Reservoir sampling bounds edge memory deterministically rather than in
+expectation, but the approximation guarantees of Theorems 4.1, 4.2 and 4.3
+are proved for fixed-probability sampling and do not follow for the reservoir
+implementation.
+
+F077 Empirically Delta_V(D) and Delta_E(D) are orders of magnitude below
+T(D) in representative intervals, and Delta_E(D+)/T(D-) stays below 0.009 in
+the reported tables, so triangle terms contribute little to space.
+
+11. Edge cases and open questions
+F078 OPEN: the model assumes a simple graph and the evaluated datasets had
+self-loops and multiple edges removed. The paper does not specify stream-level
+behavior if a self-loop or multi-edge arrives.
+
+F079 Degree zero and degree one vertices are excluded from D_G and from the
+estimators because they cannot form triangles.
+
+F080 OPEN: the default edge budget is 0.1m including duplicates, but the
+theoretical model is a simple graph. The paper does not say how repeated
+edges affect counters, reservoirs or tau.
+
+F081 OPEN: on an empty stream, or a stream with no head node at a degree with
+at least ten nodes, tau from C_h(d) >= 10 is undefined and all degree bins are
+empty.
+
+F082 OPEN: the inverse equation stored = r - ell(r) is solved by search, but
+existence and uniqueness of r are not established in the extracted text.
+
+F083 The random-order assumption is used only as a heuristic to initialize
+parameters. The paper states the estimators themselves make no assumption on
+stream order.
+
+F084 OPEN: hash is specified as uniform into [0,1], but the hash family,
+collision behavior, seed and reproducibility of head admission are not
+specified.
+
+F085 OPEN: reservoir updates use a biased coin and uniform random eviction.
+Without a seed or replay rule, a run is not bit-reproducible from the
+published description alone.
