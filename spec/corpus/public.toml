@@ -1,14 +1,18 @@
 [graph]
 name = "ca-GrQc"
 url = "https://snap.stanford.edu/data/ca-GrQc.txt.gz"
-sha256 = "a254442cdf5d684712578b630c2e0d7543518ab154ef2341cabb607572ce7230"
-compression = "gzip"
-local_path = "data/ca-GrQc.txt.gz"
+raw_sha256 = "a254442cdf5d684712578b630c2e0d7543518ab154ef2341cabb607572ce7230"
+raw_local_path = "data/ca-GrQc.txt.gz"
+sha256 = "932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1"
+local_path = "data/ca-GrQc.edges"
+canonical = "undirected_unique"
 nodes = 5242
-edges = 28980
-headers = 4
+edges = 14484
 source_label = "SNAP ca-GrQc, public collaboration network"
 
 [estimator]
 seed = 42
-p_tail = 0.01
+p_tail = 0.02
+
+[report]
+exact = true

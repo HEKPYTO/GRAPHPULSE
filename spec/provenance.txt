@@ -1,5 +1,7 @@
-Fact provenance ledger for spec/bolide-spec.txt
-Only source: arXiv:2609.23489v1 paper.txt extracted text, plus repo docs for scope.
+Fact provenance ledger for spec/estimator-spec.txt
+Only source: arXiv:2609.23489v1 paper text. Source HTML SHA-256:
+585339e658d711cbe8b3ab24501f88588e8f4f8f4d945e45119a62e8161ecfc9,
+fetched 2026-12-05. No paper figure or reference source was used.
 Line numbers are line numbers in that file. L means line; Alg means Algorithm;
 App means Appendix; Sec means Section; Def means Definition; Thm means Theorem.
 Pnnn maps one-to-one to fact Fnnn.

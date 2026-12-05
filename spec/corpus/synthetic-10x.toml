@@ -1,7 +1,7 @@
 [graph]
 kind = "ba"
 nodes = 200000
-edges = 2000000
+edges = 1999945
 attach = 10
 seed = 7
 

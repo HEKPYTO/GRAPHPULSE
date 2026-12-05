@@ -4,9 +4,9 @@
 
 GraphPulse is a bounded-memory, one-pass monitor for graph-structure drift: it reads a stream of graph updates once, keeps memory bounded by design, and reports when the structure changes. It is inspired by BOLIDE (arXiv:2609.23489v1, preprint).
 
-Status: Phase 0 scaffold only. The estimator is not implemented.
+Status: Phase 1 estimator core. Drift, report cards, and web serving are not implemented.
 
-## Features (planned)
+## Features
 
 - One-pass graph update ingestion with bounded memory
 - Drift estimates reported with error bars
@@ -23,6 +23,8 @@ Status: Phase 0 scaffold only. The estimator is not implemented.
 cd GRAPHPULSE
 go build -o graphpulse ./cmd/graphpulse
 ./graphpulse version
+./graphpulse estimate --corpus spec/corpus/public.toml --report results/trend.json
+./graphpulse bench --stream spec/corpus/synthetic-10x.toml
 ```
 
 ## Development
@@ -37,7 +39,7 @@ git config core.hooksPath .githooks
 
 ## Documentation
 
-- [README.md](README.md) — project overview, status, and commands.
+- [README.md](README.md): project overview, status, and commands.
 
 ## Claims and limits
 
