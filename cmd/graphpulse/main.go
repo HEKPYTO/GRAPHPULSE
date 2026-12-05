@@ -36,6 +36,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return estimate(args[1:], stdout, stderr)
 	case "bench":
 		return bench(args[1:], stdout, stderr)
+	case "report":
+		return reportRegen(args[1:], stdout, stderr)
+	case "serve":
+		return serve(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n", args[0])
 		usage(stderr)
@@ -44,7 +48,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func usage(stderr io.Writer) {
-	fmt.Fprintf(stderr, "usage: graphpulse version | estimate --corpus FILE [--report FILE] [--input FILE] [--exact] | bench --stream CORPUS\n")
+	fmt.Fprintf(stderr, "usage: graphpulse version | estimate --corpus FILE [--report FILE] [--input FILE] [--exact] | bench --stream CORPUS | report --regen | serve --card FILE --addr ADDRESS\n")
 }
 
 func loadBaseConfig(corpusPath string) (config.File, error) {

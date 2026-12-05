@@ -10,6 +10,7 @@ import (
 	"math/bits"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 
 	"graphpulse/src/config"
 	"graphpulse/src/estimator"
@@ -34,6 +35,8 @@ type jsonReport struct {
 	InputSHA256     string           `json:"input_sha256"`
 	Edges           uint64           `json:"edges"`
 	Skipped         uint64           `json:"skipped"`
+	Label           string           `json:"label"`
+	CodeCommit      string           `json:"code_commit"`
 	EstimatorConfig estimator.Config `json:"estimator_config"`
 	BudgetEdges     uint64           `json:"budget_edges"`
 	Tau             uint64           `json:"tau"`
@@ -151,11 +154,20 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "input sha256 mismatch: got %s, pinned %s\n", digest, pinned)
 		return 1
 	}
+	label := corpus.String("graph", "source_label")
+	if label == "" {
+		label = corpus.String("graph", "name")
+	}
+	if label == "" {
+		label = "unknown"
+	}
 	result := estimatorInstance.Finish()
 	report := jsonReport{
 		InputSHA256:     digest,
 		Edges:           result.Edges,
 		Skipped:         reader.Skipped,
+		Label:           label,
+		CodeCommit:      buildCodeCommit(),
 		EstimatorConfig: settings.config,
 		BudgetEdges:     result.BudgetEdges,
 		Tau:             result.Tau,
@@ -241,4 +253,16 @@ func summarizeRHAS(value any) string {
 		return "none"
 	}
 	return fmt.Sprintf("ndcc=%v wdcc=%v", float64(distances.NDCC), float64(distances.WDCC))
+}
+
+func buildCodeCommit() string {
+	info, ok := debug.ReadBuildInfo()
+	if ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" && setting.Value != "" {
+				return setting.Value
+			}
+		}
+	}
+	return "dev"
 }
