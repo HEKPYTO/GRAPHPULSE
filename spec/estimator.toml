@@ -1,0 +1,20 @@
+[admission]
+p_head = 0.2
+p_tail = 0.005
+
+[budget]
+memory_fraction_of_stream = 0.10
+head_main = 0.058
+head_aux = 0.032
+tail_main = 0.005
+tail_aux = 0.005
+
+[accuracy]
+tau_min_nodes = 10
+rhas_delta = 0.1
+rhas_eta = 0.001
+
+[resource]
+max_tracked_nodes = 2000000
+max_budget_edges = 2000000
+max_degree = 1000000

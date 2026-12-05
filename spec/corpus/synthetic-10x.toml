@@ -1,0 +1,13 @@
+[graph]
+kind = "ba"
+nodes = 200000
+edges = 1999945
+attach = 10
+seed = 7
+
+[estimator]
+seed = 42
+p_tail = 0.005
+
+[budget]
+max_rss_mb = 256
