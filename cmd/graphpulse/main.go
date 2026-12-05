@@ -34,6 +34,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "estimate":
 		return estimate(args[1:], stdout, stderr)
+	case "drift":
+		return runDrift(args[1:], stdout, stderr)
 	case "bench":
 		return bench(args[1:], stdout, stderr)
 	default:
@@ -44,7 +46,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func usage(stderr io.Writer) {
-	fmt.Fprintf(stderr, "usage: graphpulse version | estimate --corpus FILE [--report FILE] [--input FILE] [--exact] | bench --stream CORPUS\n")
+	fmt.Fprintf(stderr, "usage: graphpulse version | estimate --corpus FILE [--report FILE] [--input FILE] [--exact] | drift --inject FILE [--report FILE] | bench --stream CORPUS\n")
 }
 
 func loadBaseConfig(corpusPath string) (config.File, error) {
