@@ -1,0 +1,145 @@
+{
+  "version": "v0.2.0",
+  "protocol_version": "0.1",
+  "code_commit": "1934d1c96d380d279ab7c123b7c92b57daeee7cd",
+  "input": {
+    "sha256": "932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1",
+    "edges": 14484,
+    "skipped": 0,
+    "label": "SNAP ca-GrQc, public collaboration network"
+  },
+  "memory": {
+    "budget_edges": 1447,
+    "budget_rss_mb": 256
+  },
+  "window": {
+    "index": 5,
+    "edges": 100000,
+    "start_edge": 500001,
+    "end_edge": 600000
+  },
+  "seed": 42,
+  "bins": [
+    {
+      "lower": 2,
+      "upper": 4,
+      "ndcc": 1,
+      "wdcc": 0.8801736150252084,
+      "ndcc_interval": [
+        0.28596548537941874,
+        1
+      ],
+      "wdcc_interval": [
+        0.4733275248201814,
+        1
+      ],
+      "valid": true,
+      "head_nodes": 344,
+      "tail_nodes": 0
+    },
+    {
+      "lower": 4,
+      "upper": 8,
+      "ndcc": 0.619560706789825,
+      "wdcc": 0.5879118554915905,
+      "ndcc_interval": [
+        0.4363402598124314,
+        0.8703065232773105
+      ],
+      "wdcc_interval": [
+        0.3904020638044281,
+        0.7923621943844915
+      ],
+      "valid": true,
+      "head_nodes": 234,
+      "tail_nodes": 0
+    },
+    {
+      "lower": 8,
+      "upper": 16,
+      "ndcc": 0.4203122065860142,
+      "wdcc": 0.412491805744364,
+      "ndcc_interval": [
+        0.29390661964834874,
+        0.5508833927617456
+      ],
+      "wdcc_interval": [
+        0.2936924108292594,
+        0.5321046940348795
+      ],
+      "valid": true,
+      "head_nodes": 121,
+      "tail_nodes": 0
+    },
+    {
+      "lower": 16,
+      "upper": 32,
+      "ndcc": 0.688592405115962,
+      "wdcc": 0.5925604418059865,
+      "ndcc_interval": [
+        0.15698568290683326,
+        1
+      ],
+      "wdcc_interval": [
+        0.23297225005064093,
+        1
+      ],
+      "valid": true,
+      "head_nodes": 0,
+      "tail_nodes": 110
+    },
+    {
+      "lower": 32,
+      "upper": 64,
+      "ndcc": 1,
+      "wdcc": 0.9568853778717171,
+      "ndcc_interval": [
+        0.41400633511133667,
+        1
+      ],
+      "wdcc_interval": [
+        0.4409180721569023,
+        1
+      ],
+      "valid": true,
+      "head_nodes": 0,
+      "tail_nodes": 51
+    },
+    {
+      "lower": 64,
+      "upper": 128,
+      "ndcc": 0.36839522231497124,
+      "wdcc": 0.3084513324989671,
+      "ndcc_interval": [
+        0.14282659907560552,
+        0.6750596182397194
+      ],
+      "wdcc_interval": [
+        0.09852590556006778,
+        0.5270898127470557
+      ],
+      "valid": true,
+      "head_nodes": 0,
+      "tail_nodes": 18
+    }
+  ],
+  "rhas": {
+    "ndcc": 0.3468956086951009,
+    "wdcc": 0.3806095409905492
+  },
+  "alert": {
+    "fired": true,
+    "window": 5,
+    "start_edge": 500001,
+    "end_edge": 600000,
+    "window_edges": 100000,
+    "budget_edges": 10000,
+    "seed": 12,
+    "distance": 2.7583734116672844,
+    "threshold": 0.2,
+    "baseline_windows": 4,
+    "warning": "structural drift only; this alert identifies no entity and renders no verdict about one"
+  },
+  "verdict": "PASS",
+  "verdict_reasons": []
+}

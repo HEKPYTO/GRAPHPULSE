@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraphPulse report card v0.2.0</title>
+<style>
+:root { color-scheme: light; --ink: #17202a; --muted: #5b6572; --line: #d9dee5; --paper: #f7f9fc; --panel: #ffffff; --good: #1c6b57; --bad: #a3362d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1, h2 { line-height: 1.2; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0.25rem 0; }
+h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+p { margin: 0.35rem 0; }
+.eyebrow { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.sub { color: var(--muted); }
+.verdict { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 0.35rem; font-size: 0.8em; vertical-align: middle; }
+.verdict.pass { color: #ffffff; background: var(--good); }
+.verdict.fail { color: #ffffff; background: var(--bad); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem; margin: 1rem 0; padding: 1.25rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+dl { display: grid; gap: 0.35rem 0.75rem; grid-template-columns: auto 1fr; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.6rem; text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.bar { background: var(--paper); border-radius: 0.25rem; display: inline-block; height: 0.55rem; margin-right: 0.4rem; vertical-align: middle; width: 4.5rem; }
+.bar span { background: var(--good); border-radius: 0.25rem; display: block; height: 100%; }
+.limits ul { margin: 0; padding-left: 1.2rem; }
+code { background: var(--paper); border-radius: 0.2rem; padding: 0.05rem 0.25rem; }
+@media (max-width: 40rem) { main { padding: 1rem 0.75rem 3rem; } section { padding: 1rem; } dl { grid-template-columns: 1fr; } dd { margin-bottom: 0.35rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">GraphPulse protocol 0.1 report card</p>
+<h1>Structural drift check: <span class="verdict pass">PASS</span></h1>
+<p class="sub">Build v0.2.0 · commit 1934d1c96d380d279ab7c123b7c92b57daeee7cd · input SNAP ca-GrQc, public collaboration network</p>
+</header>
+<section class="grid">
+<div>
+<h2>Input</h2>
+<dl>
+<dt>SHA-256</dt><dd><code>932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1</code></dd>
+<dt>Edges ingested</dt><dd>14484</dd>
+<dt>Skipped</dt><dd>0</dd>
+<dt>Label</dt><dd>SNAP ca-GrQc, public collaboration network</dd>
+</dl>
+</div>
+<div>
+<h2>Memory and window</h2>
+<dl>
+<dt>Budget edges</dt><dd>1447</dd>
+<dt>Budget RSS (MB)</dt><dd>256.0</dd>
+<dt>Window index</dt><dd>5</dd>
+<dt>Window edges</dt><dd>100000</dd>
+<dt>Edge span</dt><dd>500001 to 600000</dd>
+<dt>Seed</dt><dd>42</dd>
+</dl>
+</div>
+<div>
+<h2>Accuracy</h2>
+<dl>
+<dt>RHAS NDCC</dt><dd>0.346896</dd>
+<dt>RHAS WDCC</dt><dd>0.380610</dd>
+<dt>Alert distance</dt><dd>2.758373</dd>
+<dt>Threshold</dt><dd>0.200000</dd>
+</dl>
+</div>
+</section>
+<section>
+<h2>Binned estimates</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Band</th><th>NDCC</th><th>NDCC interval</th><th>WDCC</th><th>WDCC interval</th><th>Head</th><th>Tail</th></tr></thead>
+<tbody>
+<tr>
+<td>2-4</td>
+<td><span class="bar"><span style="width:100.00%"></span></span>1.0000</td>
+<td>[0.2860, 1.0000]</td>
+<td><span class="bar"><span style="width:88.02%"></span></span>0.8802</td>
+<td>[0.4733, 1.0000]</td>
+<td>344</td>
+<td>0</td>
+</tr><tr>
+<td>4-8</td>
+<td><span class="bar"><span style="width:61.96%"></span></span>0.6196</td>
+<td>[0.4363, 0.8703]</td>
+<td><span class="bar"><span style="width:58.79%"></span></span>0.5879</td>
+<td>[0.3904, 0.7924]</td>
+<td>234</td>
+<td>0</td>
+</tr><tr>
+<td>8-16</td>
+<td><span class="bar"><span style="width:42.03%"></span></span>0.4203</td>
+<td>[0.2939, 0.5509]</td>
+<td><span class="bar"><span style="width:41.25%"></span></span>0.4125</td>
+<td>[0.2937, 0.5321]</td>
+<td>121</td>
+<td>0</td>
+</tr><tr>
+<td>16-32</td>
+<td><span class="bar"><span style="width:68.86%"></span></span>0.6886</td>
+<td>[0.1570, 1.0000]</td>
+<td><span class="bar"><span style="width:59.26%"></span></span>0.5926</td>
+<td>[0.2330, 1.0000]</td>
+<td>0</td>
+<td>110</td>
+</tr><tr>
+<td>32-64</td>
+<td><span class="bar"><span style="width:100.00%"></span></span>1.0000</td>
+<td>[0.4140, 1.0000]</td>
+<td><span class="bar"><span style="width:95.69%"></span></span>0.9569</td>
+<td>[0.4409, 1.0000]</td>
+<td>0</td>
+<td>51</td>
+</tr><tr>
+<td>64-128</td>
+<td><span class="bar"><span style="width:36.84%"></span></span>0.3684</td>
+<td>[0.1428, 0.6751]</td>
+<td><span class="bar"><span style="width:30.85%"></span></span>0.3085</td>
+<td>[0.0985, 0.5271]</td>
+<td>0</td>
+<td>18</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section>
+<h2>Alert record</h2>
+<dl>
+<dt>Fired</dt><dd>true</dd>
+<dt>Window</dt><dd>5</dd>
+<dt>Window edges</dt><dd>100000</dd>
+<dt>Budget edges</dt><dd>10000</dd>
+<dt>Seed</dt><dd>12</dd>
+<dt>Distance</dt><dd>2.758373</dd>
+<dt>Threshold</dt><dd>0.200000</dd>
+<dt>Baseline windows</dt><dd>4</dd>
+<dt>Warning</dt><dd>structural drift only; this alert identifies no entity and renders no verdict about one</dd>
+</dl>
+</section>
+<section>
+<h2>Verdict reasons</h2>
+<ul><li>All release gates passed.</li></ul>
+</section>
+<section class="limits">
+<h2>Claims and limits</h2>
+<ul>
+<li>Binned NDCC and WDCC values are approximate one-pass estimates with error bars.</li>
+<li>This card reports structural drift only. It issues no entity-level verdict and is not fraud detection.</li>
+<li>The source paper is a preprint, cited as arXiv:2609.23489v1. VLDB 2027 acceptance is unverified and not claimed.</li>
+<li>No exact reproduction of published numbers is claimed on different hardware or sampling.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

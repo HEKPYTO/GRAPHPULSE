@@ -1,0 +1,13 @@
+{
+  "fired": true,
+  "window": 5,
+  "start_edge": 500001,
+  "end_edge": 600000,
+  "window_edges": 100000,
+  "budget_edges": 10000,
+  "seed": 12,
+  "distance": 2.7583734116672844,
+  "threshold": 0.2,
+  "baseline_windows": 4,
+  "warning": "structural drift only; this alert identifies no entity and renders no verdict about one"
+}
