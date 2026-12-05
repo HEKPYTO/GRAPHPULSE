@@ -1,4 +1,6 @@
 /*
+/graphpulse
+/data/
 !.gitignore
 !LICENSE
 !go.mod
@@ -9,6 +11,7 @@
 !tests/
 !results/
 !legal/
+!scripts/
 !.github/
 !.githooks/
 *.md

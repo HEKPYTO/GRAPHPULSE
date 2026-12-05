@@ -28,41 +28,76 @@ Status: PENDING. Do not treat this placeholder as a legal opinion.
 Slot 1
 Analyst ID: [PENDING: anonymous identifier]
 Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
 Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
 Named a real decision changed by binned clustering drift: [PENDING: yes / no]
-Evidence reference: [PENDING: record ID or link]
+Rejection reason: [PENDING: reason if rejected / NONE if retained]
 Slot 1 verdict: [PENDING: PASS / FAIL]
 
 Slot 2
 Analyst ID: [PENDING: anonymous identifier]
 Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
 Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
 Named a real decision changed by binned clustering drift: [PENDING: yes / no]
-Evidence reference: [PENDING: record ID or link]
+Rejection reason: [PENDING: reason if rejected / NONE if retained]
 Slot 2 verdict: [PENDING: PASS / FAIL]
 
 Slot 3
 Analyst ID: [PENDING: anonymous identifier]
 Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
 Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
 Named a real decision changed by binned clustering drift: [PENDING: yes / no]
-Evidence reference: [PENDING: record ID or link]
+Rejection reason: [PENDING: reason if rejected / NONE if retained]
 Slot 3 verdict: [PENDING: PASS / FAIL]
 
 Slot 4
 Analyst ID: [PENDING: anonymous identifier]
 Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
 Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
 Named a real decision changed by binned clustering drift: [PENDING: yes / no]
-Evidence reference: [PENDING: record ID or link]
+Rejection reason: [PENDING: reason if rejected / NONE if retained]
 Slot 4 verdict: [PENDING: PASS / FAIL]
 
 Slot 5
 Analyst ID: [PENDING: anonymous identifier]
 Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
 Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
 Named a real decision changed by binned clustering drift: [PENDING: yes / no]
-Evidence reference: [PENDING: record ID or link]
+Rejection reason: [PENDING: reason if rejected / NONE if retained]
 Slot 5 verdict: [PENDING: PASS / FAIL]
 
 4. Gate verdict fields
@@ -94,3 +129,20 @@ recorded.
 The reference paper arXiv:2609.23489v1 is a preprint. GRAPHPULSE claims no
 venue acceptance, including no VLDB 2027 acceptance. No claim in this template
 asserts otherwise.
+
+7. G0-G8 gate evidence
+
+No gate evidence is attached by this template. Every verdict and evidence
+reference below is a placeholder.
+
+| Gate | Verdict | Evidence reference |
+| --- | --- | --- |
+| G0 Authorization | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G1 Context | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G2 Audit | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G3 Implement | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G4 Review | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G5 Regression | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G6 Commit | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G7 Publication | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |
+| G8 Docs | [PENDING: PASS / FAIL / NOT-RUN] | [PENDING: path or record ID] |

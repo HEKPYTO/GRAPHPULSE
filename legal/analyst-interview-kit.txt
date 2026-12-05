@@ -36,8 +36,17 @@ what decisions follow from it.
 3.3 Concrete decision (10 minutes). Ask the forced-decision questions in
 section 4, in order.
 
-3.4 Drift probe (5 minutes). Describe binned clustering drift in plain terms.
-Ask for a specific past instance.
+3.4 Drift probe (5 minutes). Read this wording exactly, without adding a
+suggested answer or decision:
+
+"Binned clustering drift means that the pattern of node clustering within
+degree ranges, called bins, changes between periods of a graph update stream.
+Think about the graph data and reports you actually used in your work. If you
+ever saw such a change, describe one specific instance: what you saw, when you
+saw it, and what you did next. If you did not see one, say NO INSTANCE."
+
+Record the answer verbatim. Ask for a specific past instance only if the
+analyst's answer stays general.
 
 3.5 Close (3 minutes). Ask for a counterexample. Confirm consent to use the
 anonymized answers.

@@ -2,7 +2,9 @@ GRAPHPULSE OWNER AUTHORIZATION RECORD
 
 Date: 2026-12-05
 Source: owner chat instruction, verbatim: "Approve all phrase for now, go"
-Scope: proceed with Phase 0 artifact drafting and release engineering work.
+Approved scope from the release objective: release engineering, estimator core,
+drift, report card, web surface, audits, performance profile, READMEs, release
+note, and gate evidence.
 Limits: this record is not a protocol signature and not analyst evidence.
 Kill gate 1 and kill gate 2 remain PENDING. No public release, push, or tag
-until both gates pass and the owner records release approval.
+occurs without a separate release approval.

@@ -103,6 +103,8 @@ caused it. If the boundary changes, issue a new protocol version and re-sign.
 
 9. Attestation block
 
+Owner sign-off (kill gate 1)
+
 Name: [PENDING: signer full name]
 Role: [PENDING: owner or authorized signer]
 Date: [PENDING: YYYY-MM-DD]
@@ -110,3 +112,31 @@ Signature: [PENDING: actual signature]
 Counsel review status: [PENDING: no counsel opinion obtained]
 Protocol version signed: [PENDING: version number at signature]
 Kill gate 1 verdict: [PENDING: PASS / FAIL / NOT-RUN]
+
+Role attestations. All fields remain PENDING until each person signs. No
+signature or declaration below is asserted as complete by this template.
+
+Spec extractor
+Name: [PENDING: extractor full name]
+Role: spec extractor
+Date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Independence declaration: [PENDING: signed statement that only allowed paper
+text and pseudocode were read, with no BOLIDE source, figures, notebooks, or
+private communication]
+
+Implementer
+Name: [PENDING: implementer full name]
+Role: implementer
+Date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Independence declaration: [PENDING: signed statement that code was written from
+the spec note only, with no BOLIDE source, paper figures, or notebooks]
+
+Verifier
+Name: [PENDING: verifier full name]
+Role: verifier
+Date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Independence declaration: [PENDING: signed statement of independence from the
+implementer and of comparison against the spec note and provenance log only]
