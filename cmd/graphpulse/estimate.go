@@ -87,27 +87,36 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 	corpus, err := config.Load(*corpusPath)
 	if err != nil {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
-		return 1
+		return 2
 	}
 	base, err := loadBaseConfig(*corpusPath)
 	if err != nil {
 		fmt.Fprintf(stderr, "estimator config: %v\n", err)
-		return 1
+		return 2
 	}
 	settings, err := readEstimatorSettings(base, corpus)
 	if err != nil {
 		fmt.Fprintf(stderr, "estimator config: %v\n", err)
-		return 1
+		return 2
 	}
 	if err := validateEstimateCorpus(corpus, *inputOverride); err != nil {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
 		return 2
 	}
+	exact := *exactRequested || configTrue(corpus, "exact")
+	var delta, eta float64
+	if exact {
+		var err error
+		delta, eta, err = readRHAS(base, corpus)
+		if err != nil {
+			fmt.Fprintf(stderr, "accuracy config: %v\n", err)
+			return 2
+		}
+	}
 	input := *inputOverride
 	if input == "" {
 		input = corpus.String("graph", "local_path")
 	}
-	exact := *exactRequested || configTrue(corpus, "exact")
 	if input == "-" && exact {
 		fmt.Fprintln(stderr, "--exact requires a file input")
 		return 2
@@ -123,7 +132,7 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 	reader, err := ingest.Open(input)
 	if err != nil {
 		fmt.Fprintf(stderr, "open input: %v\n", err)
-		return 1
+		return 2
 	}
 	edges, err := readPositiveInt(corpus, "graph", "edges")
 	if err != nil {
@@ -137,7 +146,7 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			_ = reader.Close()
 			fmt.Fprintf(stderr, "read input: %v\n", err)
-			return 1
+			return 2
 		}
 		if !ok {
 			break
@@ -146,7 +155,7 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 	}
 	if err := reader.Close(); err != nil {
 		fmt.Fprintf(stderr, "close input: %v\n", err)
-		return 1
+		return 2
 	}
 
 	digest := hex.EncodeToString(reader.SHA256[:])
@@ -172,21 +181,17 @@ func estimate(args []string, stdout, stderr io.Writer) int {
 		BudgetEdges:     result.BudgetEdges,
 		Tau:             result.Tau,
 		Bins:            convertBins(result.Bins),
+		RHAS:            rhasReport{NDCC: reportFloat(math.NaN()), WDCC: reportFloat(math.NaN())},
 	}
 
 	if exact {
 		graph, err := oracle.Load(input)
 		if err != nil {
 			fmt.Fprintf(stderr, "exact graph: %v\n", err)
-			return 1
+			return 2
 		}
 		exactBins := graph.Bins(^uint64(0))
 		report.ExactBins = convertBins(exactBins)
-		delta, eta, err := readRHAS(base, corpus)
-		if err != nil {
-			fmt.Fprintf(stderr, "accuracy config: %v\n", err)
-			return 1
-		}
 		report.RHAS = rhasReport{
 			NDCC: reportFloat(rhas.Distance(binValues(result.Bins, false), binValues(exactBins, false), delta, eta)),
 			WDCC: reportFloat(rhas.Distance(binValues(result.Bins, true), binValues(exactBins, true), delta, eta)),

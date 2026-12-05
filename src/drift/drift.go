@@ -82,6 +82,10 @@ func Monitor(cfg Config, stream Stream) (Result, error) {
 			return
 		}
 		finished := current.Finish()
+		current = nil
+		if edges-start+1 < uint64(cfg.WindowEdges) {
+			return
+		}
 		result.Windows = append(result.Windows, Window{
 			Index:       index,
 			StartEdge:   start,
@@ -93,7 +97,6 @@ func Monitor(cfg Config, stream Stream) (Result, error) {
 			Baseline:    index < cfg.BaselineWindows,
 		})
 		index++
-		current = nil
 	}
 
 	err := stream(func(src, dst uint64) error {
@@ -116,37 +119,37 @@ func Monitor(cfg Config, stream Stream) (Result, error) {
 	if edges == 0 {
 		return Result{}, fmt.Errorf("stream produced no edges")
 	}
-	if len(result.Windows) < cfg.BaselineWindows {
-		return Result{}, fmt.Errorf("stream produced %d windows, baseline requires %d", len(result.Windows), cfg.BaselineWindows)
+	if len(result.Windows) < cfg.BaselineWindows+1 {
+		return Result{}, fmt.Errorf("stream produced %d windows, expected at least %d", len(result.Windows), cfg.BaselineWindows+1)
 	}
 
 	ndccKeys := commonKeys(result.Windows, false)
 	wdccKeys := commonKeys(result.Windows, true)
 	baselineNDCC := withKeys(averageValues(result.Windows, false, cfg.BaselineWindows), ndccKeys)
 	baselineWDCC := withKeys(averageValues(result.Windows, true, cfg.BaselineWindows), wdccKeys)
+	seenPostBaseline := false
+	setAlert := func(window *Window) {
+		result.Alert.Distance = window.Distance
+		result.Alert.Window = window.Index
+		result.Alert.StartEdge = window.StartEdge
+		result.Alert.EndEdge = window.EndEdge
+		result.Alert.BudgetEdges = window.BudgetEdges
+	}
 	for i := range result.Windows {
 		window := &result.Windows[i]
 		window.NDCCDistance = rhas.Distance(withKeys(window.NDCC, ndccKeys), baselineNDCC, cfg.Delta, cfg.Eta)
 		window.WDCCDistance = rhas.Distance(withKeys(window.WDCC, wdccKeys), baselineWDCC, cfg.Delta, cfg.Eta)
 		window.Distance = math.Max(window.NDCCDistance, window.WDCCDistance)
-		if window.Index >= cfg.BaselineWindows && !result.Alert.Fired && window.Distance > cfg.Threshold {
-			result.Alert = Alert{
-				Fired:           true,
-				Window:          window.Index,
-				StartEdge:       window.StartEdge,
-				EndEdge:         window.EndEdge,
-				WindowEdges:     cfg.WindowEdges,
-				BudgetEdges:     window.BudgetEdges,
-				Seed:            cfg.Seed,
-				Distance:        window.Distance,
-				Threshold:       cfg.Threshold,
-				BaselineWindows: cfg.BaselineWindows,
-				Warning:         Warning,
+		if window.Index >= cfg.BaselineWindows && !result.Alert.Fired {
+			finite := !math.IsNaN(window.Distance) && !math.IsInf(window.Distance, 0)
+			if finite && window.Distance > cfg.Threshold {
+				result.Alert.Fired = true
+				setAlert(window)
+			} else if finite && (!seenPostBaseline || window.Distance > result.Alert.Distance) {
+				seenPostBaseline = true
+				setAlert(window)
 			}
 		}
-	}
-	if !result.Alert.Fired {
-		result.Alert.BudgetEdges = result.Windows[0].BudgetEdges
 	}
 	return result, nil
 }

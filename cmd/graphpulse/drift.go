@@ -80,7 +80,7 @@ func runDrift(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
 		return 2
 	}
-	graphSeed, err := readNonNegativeInt(corpus, "graph", "seed", false)
+	graphSeed, err := readPositiveInt(corpus, "graph", "seed")
 	if err != nil {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
 		return 2
@@ -123,7 +123,7 @@ func runDrift(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
 		return 2
 	}
-	injectSeed, err := readNonNegativeInt(corpus, "inject", "seed", false)
+	injectSeed, err := readPositiveInt(corpus, "inject", "seed")
 	if err != nil {
 		fmt.Fprintf(stderr, "corpus config: %v\n", err)
 		return 2

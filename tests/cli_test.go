@@ -174,6 +174,57 @@ func TestEstimateMissingInputExitsTwo(t *testing.T) {
 	}
 }
 
+func TestEstimateZeroSeedExitsTwo(t *testing.T) {
+	corpus, _, _ := writeEstimateFixture(t, []byte("1 2\n"), "")
+	data, err := os.ReadFile(corpus)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := strings.Replace(string(data), "seed = 42", "seed = 0", 1)
+	if err := os.WriteFile(corpus, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, stderr, code := runGraphpulse(t, "estimate", "--corpus", corpus)
+	if code != 2 || !strings.Contains(stderr, "seed") {
+		t.Fatalf("exit=%d stderr=%q", code, stderr)
+	}
+}
+
+func TestEstimateRHASConfigErrorExitsTwo(t *testing.T) {
+	corpus, input, _ := writeEstimateFixture(t, []byte("1 2\n"), "[accuracy]\nrhas_delta = -1\n")
+	if err := os.Remove(input); err != nil {
+		t.Fatal(err)
+	}
+	_, stderr, code := runGraphpulse(t, "estimate", "--corpus", corpus, "--exact")
+	if code != 2 || !strings.Contains(stderr, "rhas_delta") || strings.Contains(stderr, "missing input") {
+		t.Fatalf("exit=%d stderr=%q", code, stderr)
+	}
+}
+
+func TestEstimateNonExactIgnoresRHASConfig(t *testing.T) {
+	corpus, _, _ := writeEstimateFixture(t, []byte("1 2\n"), "[accuracy]\nrhas_delta = -1\n")
+	_, stderr, code := runGraphpulse(t, "estimate", "--corpus", corpus)
+	if code != 0 {
+		t.Fatalf("exit=%d stderr=%q", code, stderr)
+	}
+}
+
+func TestEstimateOpenInputErrorExitsTwo(t *testing.T) {
+	corpus, _, _ := writeEstimateFixture(t, []byte{0x1f, 0x8b, 0x01, 0x02}, "")
+	_, stderr, code := runGraphpulse(t, "estimate", "--corpus", corpus)
+	if code != 2 || !strings.Contains(stderr, "open input") {
+		t.Fatalf("exit=%d stderr=%q", code, stderr)
+	}
+}
+
+func TestEstimateReadInputErrorExitsTwo(t *testing.T) {
+	corpus, _, _ := writeEstimateFixture(t, []byte("1 2 3 4\n"), "")
+	_, stderr, code := runGraphpulse(t, "estimate", "--corpus", corpus)
+	if code != 2 || !strings.Contains(stderr, "read input") {
+		t.Fatalf("exit=%d stderr=%q", code, stderr)
+	}
+}
+
 func TestEstimateEmptyStreamHasEmptyBins(t *testing.T) {
 	corpus, _, _ := writeEstimateFixture(t, nil, "")
 	report := filepath.Join(filepath.Dir(filepath.Dir(corpus)), "results", "empty.json")

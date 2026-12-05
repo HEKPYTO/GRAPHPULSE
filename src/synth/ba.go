@@ -27,19 +27,18 @@ func (b BA) Generate(emit func(src, dst uint64) error) (uint64, error) {
 			tree[i]++
 		}
 	}
+	topBit := 1
+	for topBit<<1 < len(tree) {
+		topBit <<= 1
+	}
 	find := func(target uint64) uint64 {
 		index := 0
-		bit := uint64(1)
-		for bit<<1 < uint64(len(tree)) {
-			bit <<= 1
-		}
-		for bit > 0 {
-			next := index + int(bit)
+		for bit := topBit; bit > 0; bit >>= 1 {
+			next := index + bit
 			if next < len(tree) && tree[next] <= target {
 				index = next
 				target -= tree[next]
 			}
-			bit >>= 1
 		}
 		return uint64(index + 1)
 	}

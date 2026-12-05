@@ -13,7 +13,7 @@ import (
 	"graphpulse/src/estimator"
 )
 
-const version = "v0.1.0-dev"
+const version = "v0.1.0-rc1"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -110,7 +110,7 @@ func readEstimatorSettings(base, corpus config.File) (estimatorSettings, error) 
 	if tau <= 0 {
 		return settings, fmt.Errorf("[accuracy] tau_min_nodes=%d: expected positive", tau)
 	}
-	seed, err := readNonNegativeInt(corpus, "estimator", "seed", true)
+	seed, err := readPositiveInt(corpus, "estimator", "seed")
 	if err != nil {
 		return settings, err
 	}

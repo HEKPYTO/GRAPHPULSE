@@ -51,7 +51,7 @@ func TestRenderContainsTableAlertAndLimits(t *testing.T) {
 	for _, wanted := range []string{
 		"<table", "Binned estimates", "Alert record", "PASS", "approximate",
 		"no entity-level verdict", "preprint", "VLDB 2027", "arXiv:2609.23489v1",
-		"name=\"viewport\"", "verdict pass",
+		"<dt>Seed</dt><dd>7</dd>", "<dt>Seed</dt><dd>42</dd>",
 	} {
 		if !bytes.Contains(html, []byte(wanted)) {
 			t.Fatalf("HTML missing %q", wanted)
@@ -82,6 +82,7 @@ func TestServeHandlerReturnsRenderedBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	addr := listener.Addr().String()
+	url := "http://" + addr + "/"
 	if err := listener.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +101,7 @@ func TestServeHandlerReturnsRenderedBody(t *testing.T) {
 
 	var response *http.Response
 	for attempts := 0; attempts < 150; attempts++ {
-		response, err = http.Get("http://" + addr + "/")
+		response, err = http.Get(url)
 		if err == nil {
 			break
 		}
@@ -124,4 +125,43 @@ func TestServeHandlerReturnsRenderedBody(t *testing.T) {
 		t.Fatal("served body missing report content")
 	}
 	assertNoForbiddenHTML(t, body)
+	securityHeaders := map[string]string{
+		"X-Content-Type-Options":  "nosniff",
+		"Referrer-Policy":         "no-referrer",
+		"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+	}
+	for key, want := range securityHeaders {
+		if got := response.Header.Get(key); got != want {
+			t.Fatalf("GET %s=%q want %q", key, got, want)
+		}
+	}
+	headRequest, err := http.NewRequest(http.MethodHead, url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	headResponse, err := http.DefaultClient.Do(headRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer headResponse.Body.Close()
+	headBody, err := io.ReadAll(headResponse.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if headResponse.StatusCode != http.StatusOK || len(headBody) != 0 || headResponse.ContentLength != int64(len(expected)) {
+		t.Fatalf("HEAD status=%d body=%d content-length=%d", headResponse.StatusCode, len(headBody), headResponse.ContentLength)
+	}
+	postResponse, err := http.Post(url, "text/plain", strings.NewReader("x"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer postResponse.Body.Close()
+	if postResponse.StatusCode != http.StatusMethodNotAllowed || postResponse.Header.Get("Allow") != "GET, HEAD" {
+		t.Fatalf("POST status=%d allow=%q", postResponse.StatusCode, postResponse.Header.Get("Allow"))
+	}
+	for key, want := range securityHeaders {
+		if got := postResponse.Header.Get(key); got != want {
+			t.Fatalf("POST %s=%q want %q", key, got, want)
+		}
+	}
 }

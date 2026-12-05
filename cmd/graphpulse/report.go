@@ -7,13 +7,13 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 
+	"graphpulse/src/config"
 	"graphpulse/src/report"
 	"graphpulse/src/web"
 )
-
-const declaredRSSMB = 256
 
 func reportRegen(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("report", flag.ContinueOnError)
@@ -36,7 +36,21 @@ func reportRegen(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "drift: %v\n", err)
 		return 2
 	}
-	card, err := report.Build(version, trend, drift, declaredRSSMB)
+	corpus, err := config.Load("spec/corpus/synthetic-10x.toml")
+	if err != nil {
+		fmt.Fprintf(stderr, "corpus config: %v\n", err)
+		return 2
+	}
+	budgetRSSMB, err := corpus.StrictFloat("budget", "max_rss_mb")
+	if err != nil {
+		fmt.Fprintf(stderr, "corpus config: %v\n", err)
+		return 2
+	}
+	if math.IsNaN(budgetRSSMB) || math.IsInf(budgetRSSMB, 0) || budgetRSSMB <= 0 {
+		fmt.Fprintf(stderr, "corpus config: [budget] max_rss_mb must be finite and positive\n")
+		return 2
+	}
+	card, err := report.Build(version, trend, drift, budgetRSSMB)
 	if err != nil {
 		fmt.Fprintf(stderr, "card: %v\n", err)
 		return 2

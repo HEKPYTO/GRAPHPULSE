@@ -8,3 +8,13 @@ note, and gate evidence.
 Limits: this record is not a protocol signature and not analyst evidence.
 Kill gate 1 and kill gate 2 remain PENDING. No public release, push, or tag
 occurs without a separate release approval.
+
+POC PUBLISH AUTHORIZATION ADDENDUM
+Date: 2026-12-06
+Source: owner chat instruction, verbatim: "treat this as poc no signature for now, go ahead for now"
+and "no public repo, treat this as private but make sure since this will be public and its history can
+be seen also https://github.com/HEKPYTO/GRAPHPULSE".
+Approved scope: publish the release candidate to the private HEKPYTO/GRAPHPULSE repository as a
+proof of concept, with a clean commit history that is safe to make public later.
+Limits: no protocol signature, no analyst interviews, no public visibility, and no claim of production
+validation. Kill gates 1 and 2 remain open. The repository stays private until the owner changes it.

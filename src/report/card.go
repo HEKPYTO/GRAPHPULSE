@@ -10,15 +10,20 @@ import (
 
 const ProtocolVersion = "0.1"
 
+type EstimatorConfig struct {
+	Seed uint64 `json:"seed"`
+}
+
 type Trend struct {
-	InputSHA256 string     `json:"input_sha256"`
-	Edges       uint64     `json:"edges"`
-	Skipped     uint64     `json:"skipped"`
-	Label       string     `json:"label"`
-	CodeCommit  string     `json:"code_commit"`
-	BudgetEdges uint64     `json:"budget_edges"`
-	Bins        []TrendBin `json:"bins"`
-	RHAS        RHAS       `json:"rhas"`
+	InputSHA256     string          `json:"input_sha256"`
+	EstimatorConfig EstimatorConfig `json:"estimator_config"`
+	Edges           uint64          `json:"edges"`
+	Skipped         uint64          `json:"skipped"`
+	Label           string          `json:"label"`
+	CodeCommit      string          `json:"code_commit"`
+	BudgetEdges     uint64          `json:"budget_edges"`
+	Bins            []TrendBin      `json:"bins"`
+	RHAS            RHAS            `json:"rhas"`
 }
 
 type TrendBin struct {
@@ -39,17 +44,17 @@ type RHAS struct {
 }
 
 type Drift struct {
-	Fired           bool    `json:"fired"`
-	Window          int     `json:"window"`
-	StartEdge       uint64  `json:"start_edge"`
-	EndEdge         uint64  `json:"end_edge"`
-	WindowEdges     int     `json:"window_edges"`
-	BudgetEdges     uint64  `json:"budget_edges"`
-	Seed            uint64  `json:"seed"`
-	Distance        float64 `json:"distance"`
-	Threshold       float64 `json:"threshold"`
-	BaselineWindows int     `json:"baseline_windows"`
-	Warning         string  `json:"warning"`
+	Fired           bool     `json:"fired"`
+	Window          int      `json:"window"`
+	StartEdge       uint64   `json:"start_edge"`
+	EndEdge         uint64   `json:"end_edge"`
+	WindowEdges     int      `json:"window_edges"`
+	BudgetEdges     uint64   `json:"budget_edges"`
+	Seed            uint64   `json:"seed"`
+	Distance        Distance `json:"distance"`
+	Threshold       Distance `json:"threshold"`
+	BaselineWindows int      `json:"baseline_windows"`
+	Warning         string   `json:"warning"`
 }
 
 type Card struct {
@@ -75,8 +80,8 @@ type CardInput struct {
 }
 
 type CardMemory struct {
-	BudgetEdges   uint64  `json:"budget_edges"`
-	DeclaredRSSMB float64 `json:"declared_rss_mb"`
+	BudgetEdges uint64  `json:"budget_edges"`
+	BudgetRSSMB float64 `json:"budget_rss_mb"`
 }
 
 type CardWindow struct {
@@ -100,6 +105,8 @@ type CardBin struct {
 
 type distance float64
 
+type Distance = distance
+
 func (value distance) MarshalJSON() ([]byte, error) {
 	switch {
 	case math.IsInf(float64(value), 1):
@@ -113,6 +120,15 @@ func (value distance) MarshalJSON() ([]byte, error) {
 	}
 }
 
+func (value *distance) UnmarshalJSON(data []byte) error {
+	parsed, err := parseDistance(data)
+	if err != nil {
+		return err
+	}
+	*value = distance(parsed)
+	return nil
+}
+
 func (value RHAS) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		NDCC distance `json:"ndcc"`
@@ -122,7 +138,9 @@ func (value RHAS) MarshalJSON() ([]byte, error) {
 
 func (value *RHAS) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
-		return errors.New("rhas is null")
+		value.NDCC = math.NaN()
+		value.WDCC = math.NaN()
+		return nil
 	}
 	var raw struct {
 		NDCC json.RawMessage `json:"ndcc"`
@@ -171,9 +189,9 @@ func parseDistance(raw json.RawMessage) (float64, error) {
 	return value, nil
 }
 
-func Build(version string, trend Trend, drift Drift, declaredRSSMB float64) (Card, error) {
-	if math.IsNaN(declaredRSSMB) || math.IsInf(declaredRSSMB, 0) {
-		return Card{}, errors.New("declared_rss_mb must be finite")
+func Build(version string, trend Trend, drift Drift, budgetRSSMB float64) (Card, error) {
+	if trend.EstimatorConfig.Seed == 0 {
+		return Card{}, errors.New("estimator_config.seed is required")
 	}
 	bins := append([]TrendBin(nil), trend.Bins...)
 	sort.Slice(bins, func(i, j int) bool {
@@ -198,20 +216,91 @@ func Build(version string, trend Trend, drift Drift, declaredRSSMB float64) (Car
 	if label == "" {
 		label = "unknown"
 	}
-	reasons := make([]string, 0, 5)
+	reasons := make([]string, 0, 16)
+	if math.IsNaN(budgetRSSMB) || math.IsInf(budgetRSSMB, 0) || budgetRSSMB <= 0 {
+		reasons = append(reasons, fmt.Sprintf("budget rss %v: expected finite positive value", budgetRSSMB))
+	}
+	if trend.InputSHA256 == "" {
+		reasons = append(reasons, "input sha256 is missing")
+	}
+	if trend.Edges <= 0 {
+		reasons = append(reasons, fmt.Sprintf("trend edges %d: expected positive", trend.Edges))
+	}
+	if trend.BudgetEdges <= 0 {
+		reasons = append(reasons, fmt.Sprintf("trend budget edges %d: expected positive", trend.BudgetEdges))
+	}
+	if drift.WindowEdges <= 0 {
+		reasons = append(reasons, fmt.Sprintf("window edges %d: expected positive", drift.WindowEdges))
+	}
+	if drift.BudgetEdges <= 0 {
+		reasons = append(reasons, fmt.Sprintf("window budget edges %d: expected positive", drift.BudgetEdges))
+	}
+	if drift.BaselineWindows <= 0 {
+		reasons = append(reasons, fmt.Sprintf("baseline windows %d: expected positive", drift.BaselineWindows))
+	}
+	if drift.Window < 0 {
+		reasons = append(reasons, fmt.Sprintf("alert window %d: expected non-negative", drift.Window))
+	}
+	if drift.StartEdge == 0 {
+		reasons = append(reasons, "alert start edge must be positive")
+	}
+	if drift.EndEdge < drift.StartEdge {
+		reasons = append(reasons, fmt.Sprintf("alert edge range %d-%d: end before start", drift.StartEdge, drift.EndEdge))
+	}
+	if math.IsNaN(float64(drift.Distance)) || math.IsInf(float64(drift.Distance), 0) {
+		reasons = append(reasons, "drift distance is not finite")
+	}
 	if !drift.Fired {
 		reasons = append(reasons, "drift alert did not fire")
 	}
 	if !(drift.Distance > drift.Threshold) {
 		reasons = append(reasons, fmt.Sprintf("alert distance %g does not exceed threshold %g", drift.Distance, drift.Threshold))
 	}
+	if math.IsNaN(float64(drift.Threshold)) || math.IsInf(float64(drift.Threshold), 0) || drift.Threshold <= 0 {
+		reasons = append(reasons, fmt.Sprintf("alert threshold %v: expected finite positive value", drift.Threshold))
+	}
+	validBins := 0
+	for _, bin := range cardBins {
+		if bin.Lower >= bin.Upper {
+			reasons = append(reasons, fmt.Sprintf("bin %d-%d: lower must be less than upper", bin.Lower, bin.Upper))
+		}
+		if !bin.Valid {
+			continue
+		}
+		validBins++
+		for _, check := range []struct {
+			name  string
+			value float64
+		}{
+			{"ndcc", bin.NDCC}, {"wdcc", bin.WDCC},
+			{"ndcc_interval low", bin.NDCCTri[0]}, {"ndcc_interval high", bin.NDCCTri[1]},
+			{"wdcc_interval low", bin.WDCCTri[0]}, {"wdcc_interval high", bin.WDCCTri[1]},
+		} {
+			if math.IsNaN(check.value) || math.IsInf(check.value, 0) || check.value < 0 || check.value > 1 {
+				reasons = append(reasons, fmt.Sprintf("bin %d-%d %s=%v: expected finite value in [0,1]", bin.Lower, bin.Upper, check.name, check.value))
+			}
+		}
+		if bin.NDCCTri[0] > bin.NDCCTri[1] || bin.WDCCTri[0] > bin.WDCCTri[1] {
+			reasons = append(reasons, fmt.Sprintf("bin %d-%d: interval is not ordered", bin.Lower, bin.Upper))
+		}
+	}
+	if validBins == 0 {
+		reasons = append(reasons, "no valid bins")
+	}
+	rhas := trend.RHAS
+	if rhas.NDCC == 0 && rhas.WDCC == 0 {
+		reasons = append(reasons, "rhas missing; run estimate with --exact")
+	}
 	for _, check := range []struct {
 		name  string
 		value float64
-	}{{"ndcc", trend.RHAS.NDCC}, {"wdcc", trend.RHAS.WDCC}} {
-		if math.IsNaN(check.value) || math.IsInf(check.value, 0) {
-			reasons = append(reasons, fmt.Sprintf("rhas %s is not finite", check.name))
-		} else if check.value > 0.5 {
+	}{{"ndcc", rhas.NDCC}, {"wdcc", rhas.WDCC}} {
+		switch {
+		case math.IsNaN(check.value) || math.IsInf(check.value, 0):
+			reasons = append(reasons, fmt.Sprintf("rhas %s is not finite; run estimate with --exact", check.name))
+		case check.value < 0:
+			reasons = append(reasons, fmt.Sprintf("rhas %s %g is negative", check.name, check.value))
+		case check.value > 0.5:
 			reasons = append(reasons, fmt.Sprintf("rhas %s %g exceeds 0.5", check.name, check.value))
 		}
 	}
@@ -222,9 +311,9 @@ func Build(version string, trend Trend, drift Drift, declaredRSSMB float64) (Car
 	return Card{
 		Version: version, ProtocolVersion: ProtocolVersion, CodeCommit: commit,
 		Input:  CardInput{SHA256: trend.InputSHA256, Edges: trend.Edges, Skipped: trend.Skipped, Label: label},
-		Memory: CardMemory{BudgetEdges: trend.BudgetEdges, DeclaredRSSMB: declaredRSSMB},
+		Memory: CardMemory{BudgetEdges: trend.BudgetEdges, BudgetRSSMB: budgetRSSMB},
 		Window: CardWindow{Index: drift.Window, Edges: drift.WindowEdges, StartEdge: drift.StartEdge, EndEdge: drift.EndEdge},
-		Seed:   drift.Seed, Bins: cardBins, RHAS: trend.RHAS, Alert: drift,
+		Seed:   trend.EstimatorConfig.Seed, Bins: cardBins, RHAS: rhas, Alert: drift,
 		Verdict: verdict, VerdictReasons: reasons,
 	}, nil
 }

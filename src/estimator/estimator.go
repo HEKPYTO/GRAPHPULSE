@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/bits"
 	"math/rand/v2"
+	"slices"
 	"sort"
 )
 
@@ -68,6 +69,7 @@ type Estimator struct {
 	headTriangles map[uint64]float64
 	tailTriangles map[uint64]float64
 	samples       [4]reservoir
+	scratch       []uint64
 	edges         uint64
 }
 
@@ -90,8 +92,10 @@ func New(cfg Config, mHint uint64) *Estimator {
 	fractions := [4]float64{cfg.HeadMain, cfg.HeadAux, cfg.TailMain, cfg.TailAux}
 	indices := [4]int{headMainIndex, headAuxIndex, tailMainIndex, tailAuxIndex}
 	for i, index := range indices {
+		budget := budgetEdges(fractions[i], mHint)
 		e.samples[index] = reservoir{
-			budget:    budgetEdges(fractions[i], mHint),
+			budget:    budget,
+			edges:     make([]edgePair, 0, budget),
 			neighbors: make(map[uint64]map[uint64]struct{}),
 		}
 	}
@@ -103,15 +107,10 @@ func (e *Estimator) AddEdge(src, dst uint64) {
 		return
 	}
 	e.edges++
-	e.updateNode(src)
-	e.updateNode(dst)
+	headSrc, tailSrc := e.updateNode(src)
+	headDst, tailDst := e.updateNode(dst)
 	e.countTriangles(src, dst, headMainIndex, headAuxIndex, false)
 	e.countTriangles(src, dst, tailMainIndex, tailAuxIndex, true)
-
-	_, headSrc := e.headDegrees[src]
-	_, headDst := e.headDegrees[dst]
-	_, tailSrc := e.tailCounts[src]
-	_, tailDst := e.tailCounts[dst]
 	headMain := headSrc || headDst
 	tailMain := tailSrc || tailDst
 	if headMain {
@@ -175,19 +174,23 @@ func (e *Estimator) Finish() Result {
 	return result
 }
 
-func (e *Estimator) updateNode(id uint64) {
+func (e *Estimator) updateNode(id uint64) (head, tail bool) {
 	if headAdmitted(id, e.cfg.PHead) {
 		if degree, ok := e.headDegrees[id]; ok {
 			e.headDegrees[id] = degree + 1
 		} else {
 			e.headDegrees[id] = 1
 		}
+		head = true
 	}
 	if count, ok := e.tailCounts[id]; ok {
 		e.tailCounts[id] = count + 1
+		tail = true
 	} else if e.rng.Float64() < e.cfg.PTail {
 		e.tailCounts[id] = 1
+		tail = true
 	}
+	return
 }
 
 func (e *Estimator) countTriangles(u, v uint64, mainIndex, auxIndex int, includeAuxAux bool) {
@@ -218,43 +221,51 @@ func (e *Estimator) countTriangles(u, v uint64, mainIndex, auxIndex int, include
 		add(v)
 		add(w)
 	}
-	for _, w := range sortedNeighbors(main.neighbors[u]) {
+	mainU := main.neighbors[u]
+	mainV := main.neighbors[v]
+	auxU := aux.neighbors[u]
+	auxV := aux.neighbors[v]
+	ids := sortedNeighbors(mainU, e.scratch)
+	for _, w := range ids {
 		if w == v {
 			continue
 		}
-		if _, ok := main.neighbors[v][w]; ok {
+		if _, ok := mainV[w]; ok {
 			increment(w, bothMain)
 			continue
 		}
-		if _, ok := aux.neighbors[v][w]; ok {
+		if _, ok := auxV[w]; ok {
 			increment(w, mixed)
 		}
 	}
-	for _, w := range sortedNeighbors(aux.neighbors[u]) {
+	e.scratch = ids[:0]
+	ids = sortedNeighbors(auxU, e.scratch)
+	for _, w := range ids {
 		if w == v {
 			continue
 		}
-		if _, ok := main.neighbors[u][w]; ok {
+		if _, ok := mainU[w]; ok {
 			continue
 		}
-		if _, ok := main.neighbors[v][w]; ok {
+		if _, ok := mainV[w]; ok {
 			increment(w, mixed)
 			continue
 		}
 		if includeAuxAux {
-			if _, ok := aux.neighbors[v][w]; ok {
+			if _, ok := auxV[w]; ok {
 				increment(w, bothAux)
 			}
 		}
 	}
+	e.scratch = ids[:0]
 }
 
-func sortedNeighbors(neighbors map[uint64]struct{}) []uint64 {
-	ids := make([]uint64, 0, len(neighbors))
+func sortedNeighbors(neighbors map[uint64]struct{}, scratch []uint64) []uint64 {
+	ids := scratch[:0]
 	for id := range neighbors {
 		ids = append(ids, id)
 	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	slices.Sort(ids)
 	return ids
 }
 

@@ -87,7 +87,7 @@ code { background: var(--paper); border-radius: 0.2rem; padding: 0.05rem 0.25rem
 <h2>Memory and window</h2>
 <dl>
 <dt>Budget edges</dt><dd>{{.Memory.BudgetEdges}}</dd>
-<dt>Declared RSS</dt><dd>{{printf "%.1f" .Memory.DeclaredRSSMB}} MB</dd>
+<dt>Budget RSS (MB)</dt><dd>{{printf "%.1f" .Memory.BudgetRSSMB}}</dd>
 <dt>Window index</dt><dd>{{.Window.Index}}</dd>
 <dt>Window edges</dt><dd>{{.Window.Edges}}</dd>
 <dt>Edge span</dt><dd>{{.Window.StartEdge}} to {{.Window.EndEdge}}</dd>

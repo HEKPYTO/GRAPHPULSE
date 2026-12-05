@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -20,12 +23,38 @@ jobs:
       - name: Build
         run: go build ./...
       - name: Test
-        run: go test ./... -count=1
+        run: go test -race ./... -count=1
       - name: Markdown allowlist
         run: |
-          for f in $(git ls-files '*.md'); do
-            if [ "$(basename "$f")" != "README.md" ]; then
-              echo "disallowed markdown file: $f"
-              exit 1
-            fi
+          set -eu
+          while IFS= read -r -d '' file; do
+            case "$(basename "$file")" in
+              README.md) ;;
+              *) echo "disallowed markdown file: $file" >&2; exit 1 ;;
+            esac
+          done < <(git ls-files -z '*.md')
+          for dir in cmd/graphpulse src src/config src/estimator src/ingest src/mem src/oracle src/rhas src/synth src/drift src/report src/web spec spec/corpus tests results legal scripts; do
+            test -f "$dir/README.md" || { echo "missing $dir/README.md" >&2; exit 1; }
           done
+      - name: Policy checks
+        run: |
+          set -eu
+          if git grep -n '<script' -- src/web; then
+            echo "script tag found in src/web" >&2
+            exit 1
+          fi
+          found=$(find . \( -iname '*bolide*' -o -iname '*.ipynb' \) -print -quit)
+          test -z "$found" || { echo "reference artifact found: $found" >&2; exit 1; }
+
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Regenerate report card
+        run: go run ./cmd/graphpulse report --regen
+      - name: Report card is byte-identical
+        run: git diff --exit-code results/
