@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Format
+        run: test -z "$(gofmt -l .)"
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test -race -short ./... -count=1
+      - name: Coverage
+        run: go test -cover -short ./...
+      - name: Benchmark smoke
+        run: go test -run '^$' -bench 'BenchmarkEstimateStream|BenchmarkBAGenerate|BenchmarkFinish' -benchmem -benchtime 1x ./tests
+      - name: Benchmark memory budget
+        run: go run ./cmd/graphpulse bench --stream spec/corpus/synthetic-10x.toml
+      - name: Markdown allowlist
+        run: |
+          set -eu
+          while IFS= read -r -d '' file; do
+            case "$(basename "$file")" in
+              README.md) ;;
+              *) echo "disallowed markdown file: $file" >&2; exit 1 ;;
+            esac
+          done < <(git ls-files -z '*.md')
+          for dir in cmd cmd/graphpulse tests/testdata src src/config src/estimator src/ingest src/mem src/observability src/oracle src/rhas src/synth src/drift src/report src/web spec spec/corpus tests results scripts; do
+            test -f "$dir/README.md" || { echo "missing $dir/README.md" >&2; exit 1; }
+          done
+      - name: Policy checks
+        run: |
+          set -eu
+          if git grep -n '<script' -- src/web; then
+            echo "script tag found in src/web" >&2
+            exit 1
+          fi
+          found=$(find . \( -iname '*bolide*' -o -iname '*.ipynb' \) -print -quit)
+          test -z "$found" || { echo "reference artifact found: $found" >&2; exit 1; }
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: FuzzReader
+        run: go test -run '^$' -fuzz '^FuzzReader$' -fuzztime=5s ./tests
+      - name: FuzzGzip
+        run: go test -run '^$' -fuzz '^FuzzGzip$' -fuzztime=5s ./tests
+      - name: FuzzEstimator
+        run: go test -run '^$' -fuzz '^FuzzEstimator$' -fuzztime=5s ./tests
+      - name: FuzzDrift
+        run: go test -run '^$' -fuzz '^FuzzDrift$' -fuzztime=5s ./tests
+
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Soak stream
+        run: go test -run '^TestSoak' -count=1 -timeout 15m ./tests
+
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Regenerate report card
+        run: go run ./cmd/graphpulse report --regen
+      - name: Report card is byte-identical
+        run: git diff --exit-code results/
+
+  reproducible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Verify reproducible build
+        run: scripts/reproducible-build.sh
+
+  cross:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build windows/amd64
+        run: GOOS=windows GOARCH=amd64 go build ./...
+      - name: Build darwin/arm64
+        run: GOOS=darwin GOARCH=arm64 go build ./...
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - name: Run govulncheck
+        run: govulncheck ./...

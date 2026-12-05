@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  echo "gofmt required:"
+  echo "$unformatted"
+  exit 1
+fi
+
+go vet ./...
