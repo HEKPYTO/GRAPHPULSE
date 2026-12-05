@@ -2,6 +2,8 @@
   "input_sha256": "932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1",
   "edges": 14484,
   "skipped": 0,
+  "label": "SNAP ca-GrQc, public collaboration network",
+  "code_commit": "e1eaaa8e1852fa3046a8c694e52ac979b458cb25",
   "estimator_config": {
     "p_head": 0.2,
     "p_tail": 0.02,
