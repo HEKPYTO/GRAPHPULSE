@@ -1,0 +1,110 @@
+GRAPHPULSE ANALYST DECISION INTERVIEW KIT
+
+Version: 0.1 (draft, pending owner sign-off)
+Date: 2026-12-05
+Status: PENDING. No interviews have been conducted. This kit asserts no demand
+claim. Kill gate 2 is not passed until five valid records are signed off.
+
+1. Demand hypothesis
+
+Hypothesis under test: target analysts make a real operational decision that
+would change if they had binned clustering drift signals from a bounded-memory
+one-pass monitor. This is a hypothesis only, not a validated demand claim.
+Validation status: PENDING. The hypothesis is confirmed only if five of five
+screened analysts name a concrete past decision changed by binned clustering
+drift.
+
+2. Screening criteria for five target analysts
+
+Screen for analysts who work on graph-derived operational decisions. Candidate
+roles are site reliability, fraud, and firewall or network security analysts.
+Apply these criteria: the analyst regularly works with graph or edge-stream
+data; the analyst can point to a concrete past decision and its action; the
+analyst is not a project insider or author; and consent to a recorded,
+anonymized interview is obtained. Target count is five. Selection status:
+PENDING. The owner must provide contacts or approve anonymous public
+solicitation.
+
+3. Interview script (20 to 30 minutes)
+
+3.1 Intro (2 minutes). Explain the purpose, consent, and anonymization. State
+that there is no correct answer.
+
+3.2 Role and context (5 minutes). Ask what graph data the analyst sees and
+what decisions follow from it.
+
+3.3 Concrete decision (10 minutes). Ask the forced-decision questions in
+section 4, in order.
+
+3.4 Drift probe (5 minutes). Describe binned clustering drift in plain terms.
+Ask for a specific past instance.
+
+3.5 Close (3 minutes). Ask for a counterexample. Confirm consent to use the
+anonymized answers.
+
+4. Forced-decision questions
+
+Ask these in order. Record exact answers. Do not lead the analyst.
+
+4.1 What specific decision changed? Ask for the decision, not a general
+opinion.
+
+4.2 What action followed? Ask what was actually done, by whom, and when.
+
+4.3 What data was used? Ask which signals or reports informed the decision.
+
+4.4 What would have changed the decision? Ask what signal would have flipped
+the outcome.
+
+4.5 Did binned clustering drift play a role? Ask for a concrete instance. If
+none exists, record NO INSTANCE, not a guess.
+
+5. Evidence record template per analyst
+
+Analyst ID: [PENDING: anonymous identifier]
+Role category: [PENDING: SRE / fraud / firewall / other]
+Screened in: [PENDING: yes / no, with reason]
+Interview date: [PENDING: YYYY-MM-DD]
+Consent obtained: [PENDING: yes / no]
+Q1 decision changed: [PENDING: exact answer or NO INSTANCE]
+Q2 action followed: [PENDING: exact answer]
+Q3 data used: [PENDING: exact answer]
+Q4 would-have-changed signal: [PENDING: exact answer]
+Q5 binned drift instance: [PENDING: exact answer or NO INSTANCE]
+Named a real decision changed by binned clustering drift: [PENDING: yes / no]
+Record verdict: [PENDING: PASS / FAIL]
+
+6. Kill-gate rule
+
+Kill gate 2 passes only if five of five screened analysts each name a real
+decision changed by binned clustering drift. Four of five is a FAIL. Do not
+average, extrapolate, or substitute an opinion for a named decision. If the
+gate fails, stop and report to the owner before any estimator code.
+
+7. Consent and anonymization
+
+Obtain informed consent before recording. Store answers under an anonymous
+analyst ID. Do not store names, employers, or contact details in the evidence
+record. Keep the consent status in the record. Do not publish identifiable
+quotes without separate written consent.
+
+8. Rejection and inconclusive handling
+
+Reject an analyst from the valid set when consent is missing, when screening
+fails, or when no concrete decision can be named. Record the rejection reason.
+Do not replace a rejected record with an opinion. Verdict mapping: PASS when
+five of five name a real decision; FAIL when five valid records exist and one
+or more fails; INCONCLUSIVE only when the evidence set is undersized, meaning
+fewer than five valid or complete records; NOT-RUN when interviews were not
+conducted. Never use INCONCLUSIVE to hide a FAIL. The owner may re-screen; new
+records get new IDs and old records are retained.
+
+9. Owner sign-off block
+
+Owner name: [PENDING: signer full name]
+Decision: [PENDING: approve / reject interview plan]
+Contacts or solicitation approval: [PENDING: contacts provided / anonymous
+solicitation approved]
+Date: [PENDING: YYYY-MM-DD]
+Signature: [PENDING: actual signature]
+Kill gate 2 verdict: [PENDING: PASS / FAIL / INCONCLUSIVE / NOT-RUN]
