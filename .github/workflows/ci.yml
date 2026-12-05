@@ -11,7 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
+          go-version-file: go.mod
+          cache: true
       - name: Format
         run: test -z "$(gofmt -l .)"
       - name: Vet
@@ -19,7 +20,7 @@ jobs:
       - name: Build
         run: go build ./...
       - name: Test
-        run: go test ./...
+        run: go test ./... -count=1
       - name: Markdown allowlist
         run: |
           for f in $(git ls-files '*.md'); do
