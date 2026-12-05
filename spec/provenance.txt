@@ -1,0 +1,91 @@
+Fact provenance ledger for spec/bolide-spec.txt
+Only source: arXiv:2609.23489v1 paper.txt extracted text, plus repo docs for scope.
+Line numbers are line numbers in that file. L means line; Alg means Algorithm;
+App means Appendix; Sec means Section; Def means Definition; Thm means Theorem.
+Pnnn maps one-to-one to fact Fnnn.
+
+P001 F001 Sec2 L183; Sec1 L147-150: Simple undirected insertion-only stream, arbitrary order.
+P002 F002 Sec2 L185: Triangle has three edges; incident means vertex in triangle.
+P003 F003 Sec2 L186-188: d_v, t_v, LCC(v)=t_v/binom(d_v,2).
+P004 F004 Sec2 L190-194: D_G, ignored degrees, V_D, C(D), T(D), Delta_V, Delta_E.
+P005 F005 Def2.1 L197-201: NDCC(D) averages LCC over V_D.
+P006 F006 Def2.2 L205-211: WDCC(D)=T(D)/wedges; global case for D=D_G.
+P007 F007 Sec2 L212: D is contiguous [L,U) with U=Theta(L).
+P008 F008 Sec2 L214: w.h.p. means at least 1-1/n^c; tilde hides polylogs.
+P009 F009 Alg1 L3-5; Sec4 L291-294: hash[u]<p_h at first occurrence gives head.
+P010 F010 Alg1 L3-5; Sec4 L484; Sec5 L562: head degrees exact, no correction.
+P011 F011 Sec5 L562: head membership fixed at first occurrence.
+P012 F012 Alg1 L6-7; Sec4 L295-296: sample-and-hold admission with p_t.
+P013 F013 Sec4 L299-302; AppC L1775: raw count misses pre-admission edges; ell corrects.
+P014 F014 Alg1 L9; Alg5 L19: published ell formula [DERIVED: exponent grouping].
+P015 F015 Alg1 L10; Alg5 L20; AppC L2250: inverse r-ell(r) by binary search.
+P016 F016 AppC L1775-1777; LemmaC.1: loss <=1/p_t and high-degree accuracy.
+P017 F017 Sec5 L600; LemmaC.1(iv): tau=1/(eps p_t); high degrees in S_t w.h.p.
+P018 F018 Alg2 L1,L6-9; Sec4 L309-312: four main/aux samples and probabilities.
+P019 F019 Sec4 L314-320: aux samples prevent undercount from early triangle edges.
+P020 F020 Sec5.1 L636-640: reservoirs with four budgets; bound holds every time.
+P021 F021 Alg5 L4-5; Alg8 L1720-1724: counters h,t,a_h,a_t start at zero.
+P022 F022 Alg8 L1-5; AppB L1655: insert if not full; else M/s and uniform eviction.
+P023 F023 Sec5.1 L639: reservoir sample uniform over edges seen so far.
+P024 F024 Sec5.1 L642-644: B^M_h=p^M_h m' matches expectation; m' unknown online.
+P025 F025 Alg5 L15-18: current membership routes edge to main or aux per set.
+P026 F026 Alg2 L4-5; Alg5 L13-14: CountTriangles runs before edge insertion.
+P027 F027 Alg3 L1-5: adjacency unions and common-neighbor loop over w.
+P028 F028 Alg3 L6-8: both main increments three entries by 1/(p^M)^2.
+P029 F029 Alg3 L9-11: mixed case increments by 1/(p^M p^A).
+P030 F030 Alg3 L5-11: no both-aux branch in fixed-probability counter [DERIVED].
+P031 F031 Sec5 L570-574; Sec5.1 L733: tail both-aux increment 1/(p^A_t)^2.
+P032 F032 Lemma5.1 L579-583; AppC L2202-2207: identity if p^M_t=p^A_t.
+P033 F033 Sec5 L585-587; AppE.2 L2335-2345: wasted counters, factor up to 2.24.
+P034 F034 Alg7 L1-5; AppB L1651: CTReservoir inputs and budgets.
+P035 F035 Alg7 L1-6; AppB L1682-1698: adjacency unions and zero init.
+P036 F036 Alg7 L7-12; AppB L1700-1716: three probabilities; increment by 1/p.
+P037 F037 Alg5 L13-14; Sec5.1 L733: head then tail CTReservoir before edge insertion.
+P038 F038 Alg5 L13-14,L23: one T^ passed but T^h,T^t returned [OPEN].
+P039 F039 Alg7 L10; Sec5 L573: both-aux case for head not specified [OPEN].
+P040 F040 Alg5 L7-12: head then tail degree updates for u, then for v.
+P041 F041 Alg5 L13-14: CTReservoir on head and tail samples uses prior edges.
+P042 F042 Alg5 L15-18: membership tests then SEReservoir into main or aux.
+P043 F043 Sec5 L570-576: tail counting after S_t update, decoupled from membership.
+P044 F044 Alg5 L19-23: end correction, C_h(d), tau, return maps.
+P045 F045 Sec5 L562: head merge matches two passes.
+P046 F046 Sec4 L430-431; Alg4 L435-447: Estimate inputs; missing T entries zero.
+P047 F047 Alg4 L1; Sec4 L432-433: theoretical tau and L<tau<U rule.
+P048 F048 Sec4 L433; Alg4 L2-7: tau>=U head; else tail.
+P049 F049 Sec5.1 L646-648; Alg5 L21-22: tau from at least 10 head nodes.
+P050 F050 Alg4 L3: head NDCC formula.
+P051 F051 Alg4 L4: head WDCC formula.
+P052 F052 Alg4 L6: tail NDCC formula using ceil(d^v).
+P053 F053 Alg4 L7: tail WDCC formula using ceil(d^v).
+P054 F054 Alg4 L3,L6: zero sampled nodes in bin unspecified [OPEN].
+P055 F055 Alg4 L1 vs Alg5 L22; Sec5.1 L646: which tau Estimate uses [OPEN].
+P056 F056 Thm4.3 L540-551: high-degree LCC estimator and error bound.
+P057 F057 Sec6.2 L857-861; AppE.4 L2361: grid search ranges.
+P058 F058 Sec6.2 L866-868: published default parameters and budgets.
+P059 F059 Sec5.1 L747; AppD L2271-2293: head split values and quadratic.
+P060 F060 Sec5.1 L748; AppD L2299-2303: equal tail split is heuristic.
+P061 F061 Sec6.2 L869-870: 0.1m edges with duplicates; 0.3n nodes expected.
+P062 F062 Sec5 L618; Sec6.2 L866: constant p_t suggestion vs scaled default.
+P063 F063 Sec5.1 L646: multiple tau values tryable after stream.
+P064 F064 Sec6.1 L761-769: RHAS motivation and additive slack.
+P065 F065 Def6.1 L773-775: delta, epsilon, eta and neighborhood definition.
+P066 F066 Def6.1 L776-786: two-sided closeness conditions.
+P067 F067 Def6.1 L788-793: infimum definition; eta=0 gives RH.
+P068 F068 Sec6.1 L795,L808; Sec6.2 L810: power-of-two bins, delta=0.1, eta=0.001.
+P069 F069 Sec6.1 L798: adjacent bins only from i>=10 for delta=0.1.
+P070 F070 Sec6.1 L796; Sec6.2 L809-810: compare exact and estimated distributions.
+P071 F071 Thm5.2 L591-600; AppC L2215-2221: expected node space bound.
+P072 F072 Thm5.2 L597-600; AppC L2219-2221: expected edge space bound.
+P073 F073 Sec5 L602-608: tau and F_tau head-tail tradeoff.
+P074 F074 Sec5 L619; AppC L2233: tail node expectation bounds.
+P075 F075 Prop5.3 L628-630; AppC L2247-2250: time O(m d_max), binary search.
+P076 F076 Sec5.1 L636-639,L737-738: reservoir bounded memory; theory not carried.
+P077 F077 Sec5 L622; AppE.3 L2353: triangle terms empirically small.
+P078 F078 Sec2 L183; Sec6.2 L813: self-loops/multi-edges removed, stream case [OPEN].
+P079 F079 Sec2 L190-191: degree 0 and 1 ignored.
+P080 F080 Sec2 L183; Sec6.2 L869: duplicates in budget vs simple model [OPEN].
+P081 F081 Alg5 L21-22; Alg4 L3,L6: empty stream or no tau [OPEN].
+P082 F082 Alg5 L20; AppC L2250: inverse ell existence not shown [OPEN].
+P083 F083 Sec5.1 L751: random order only initializes parameters.
+P084 F084 Sec4 L291; Alg8 L2-4: hash seed, collisions, replay unspecified [OPEN].
+P085 F085 Alg8 L2-4; Sec5.1 L637: random eviction blocks replay [OPEN].
