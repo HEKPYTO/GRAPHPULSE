@@ -1,7 +1,7 @@
 {
-  "version": "v0.2.0",
+  "version": "v0.1.0",
   "protocol_version": "0.1",
-  "code_commit": "1934d1c96d380d279ab7c123b7c92b57daeee7cd",
+  "code_commit": "a3b9c0952d8c01d975359ff62de8eca5b2710364",
   "input": {
     "sha256": "932060824ffa7c8e6b53a131919afef2461875a45a287e78b1b4762372c6a6a1",
     "edges": 14484,
