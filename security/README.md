@@ -60,5 +60,7 @@ cosign verify-blob checksums.txt \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
 ```
 
+On macOS, use `shasum -a 256 -c checksums.txt` instead of `sha256sum -c`.
+
 No bug bounty is offered. Reports are handled through the private advisory
 process above.

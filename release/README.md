@@ -23,7 +23,7 @@ is [.github/workflows/release.yml](../.github/workflows/release.yml).
 ## Verify a release
 
 ```sh
-gh release download v0.1.0 --dir graphpulse-v0.1.0
+gh release download v0.1.0 --repo HEKPYTO/GRAPHPULSE --dir graphpulse-v0.1.0
 cd graphpulse-v0.1.0
 sha256sum -c checksums.txt
 cosign verify-blob checksums.txt \
@@ -31,6 +31,8 @@ cosign verify-blob checksums.txt \
   --certificate-identity "https://github.com/HEKPYTO/GRAPHPULSE/.github/workflows/release.yml@refs/tags/v0.1.0" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
 ```
+
+On macOS, use `shasum -a 256 -c checksums.txt` instead of `sha256sum -c`.
 
 The cosign identity is the release workflow at the tag. The signature is
 keyless and bound to the GitHub Actions OIDC issuer. A changed workflow path or

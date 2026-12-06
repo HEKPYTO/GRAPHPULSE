@@ -16,27 +16,31 @@ artifacts and signature verification are in [release](../release/README.md).
 ## Deploy
 
 1. Download the release binary and verify it with [release](../release/README.md).
-2. Create a service account and directories.
+2. Create a service account and a pinned source directory.
 
 ```sh
 sudo useradd --system --home /var/lib/graphpulse --shell /usr/sbin/nologin graphpulse
-sudo install -d -o graphpulse -g graphpulse /var/lib/graphpulse/results
+sudo git clone --branch v0.1.0 --depth 1 https://github.com/HEKPYTO/GRAPHPULSE.git /opt/graphpulse
+sudo chown -R graphpulse:graphpulse /opt/graphpulse
 sudo install -m 0755 graphpulse-v0.1.0-linux-amd64 /usr/local/bin/graphpulse
 ```
 
-3. Fetch the pinned corpus and build the report card as the service account.
+3. From `/opt/graphpulse`, fetch the pinned corpus and build the report card as
+the service account.
 
 ```sh
+cd /opt/graphpulse
 sudo -u graphpulse ./scripts/fetch-corpus.sh
-sudo -u graphpulse ./graphpulse estimate --corpus spec/corpus/public.toml \
-  --report /var/lib/graphpulse/results/trend.json --exact
-sudo -u graphpulse ./graphpulse drift --inject spec/corpus/drift.toml \
-  --report /var/lib/graphpulse/results/drift.json
-sudo -u graphpulse ./graphpulse report --regen
+sudo -u graphpulse /usr/local/bin/graphpulse estimate \
+  --corpus spec/corpus/public.toml --report results/trend.json --exact
+sudo -u graphpulse /usr/local/bin/graphpulse drift \
+  --inject spec/corpus/drift.toml --report results/drift.json
+sudo -u graphpulse /usr/local/bin/graphpulse report --regen
 ```
 
-The last command writes `results/card.json` and `results/report.html`. Copy the
-card to the directory named in the unit file if it differs.
+`report --regen` reads `results/trend.json` and `results/drift.json` relative to
+the working directory, so run it from `/opt/graphpulse`. It writes
+`results/card.json` and `results/report.html`.
 
 4. Install the unit.
 
@@ -50,7 +54,7 @@ Type=simple
 User=graphpulse
 Group=graphpulse
 ExecStart=/usr/local/bin/graphpulse serve \
-  --card /var/lib/graphpulse/results/card.json \
+  --card /opt/graphpulse/results/card.json \
   --addr 127.0.0.1:8080 \
   --log-format json
 Restart=on-failure
@@ -59,7 +63,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadOnlyPaths=/var/lib/graphpulse/results/card.json
+ReadOnlyPaths=/opt/graphpulse/results/card.json
 
 [Install]
 WantedBy=multi-user.target

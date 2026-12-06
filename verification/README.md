@@ -56,7 +56,7 @@ Host: Apple M2, macOS arm64, Go 1.27.4. Date: 2026-12-06.
 | Check | Command | Result |
 |---|---|---|
 | Format, vet, build | `gofmt -l . && go vet ./... && go build ./...` | no output, pass |
-| Tests | `go test ./... -count=1` | pass, 97 s |
+| Tests | `go test ./... -count=1` | pass |
 | Race tests | `go test -race -short ./... -count=1` | pass |
 | Synthetic bench | `graphpulse bench --stream spec/corpus/synthetic-10x.toml` | 87.75 MB peak RSS, PASS |
 | Estimator benchmark | `go test -run '^$' -bench BenchmarkEstimateStream -benchmem -benchtime=3x ./tests` | 0.943 s/op, 58.2 MB/op, 401,807 allocs/op |
