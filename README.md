@@ -11,9 +11,12 @@ once, keeps a fixed-size sample of the edges, and reports binned degree-wise clu
 drift alert. The estimator is an independent implementation from the published description of BOLIDE
 (arXiv:2609.23489v1, preprint).
 
-Status: `v0.1.0`. Stable CLI and server. The estimator, drift alert, report card, and
-zero-JavaScript page are covered by race tests, fuzzing, a soak run, and reproducible-build checks.
-The estimates are structural summaries, not entity verdicts.
+## Status
+
+`v0.1.0` is tagged and released with signed checksums. CI is green on Ubuntu for tests, race, fuzz,
+soak, report regeneration, cross-builds, `govulncheck`, and reproducible builds. Local verification
+covers macOS arm64, the pinned public corpus, and a 20,000-request loopback serve run. The estimates
+are structural summaries, not entity verdicts.
 
 ## What it does
 
@@ -201,6 +204,12 @@ the reproducible build check. Workflows live in `.github/workflows/`; dependency
 - Triangle intersection still sorts full neighbor lists on hub-heavy streams; the degree cap turns
   the worst case into a typed failure rather than an unbounded hang.
 - No checkpoint/resume format exists; a restart cannot continue a live feed.
+
+## Community
+
+Apache-2.0. Contributions through GitHub issues and pull requests. Report vulnerabilities through
+GitHub security advisories, not public issues. Release claims stay within the measured evidence in
+[verification](verification/README.md).
 
 ## License
 
