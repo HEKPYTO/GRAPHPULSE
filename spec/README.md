@@ -42,4 +42,4 @@ removed, and the result is sorted. The raw download is verified by
 never committed.
 
 The generated calibration report is described in `results/README.md`. It is
-not a paper result and not gate evidence.
+a repository-local calibration run, not a paper result.
