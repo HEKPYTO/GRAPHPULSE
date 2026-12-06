@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOPROXY: off
+      GOTOOLCHAIN: local
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Verify source
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race -short ./... -count=1
+          ./scripts/reproducible-build.sh
+      - name: Build release binaries
+        run: |
+          set -eu
+          mkdir -p dist
+          build() {
+            os=$1
+            arch=$2
+            ext=${3:-}
+            out="dist/graphpulse-${VERSION}-${os}-${arch}${ext}"
+            GOOS=$os GOARCH=$arch VERSION="$VERSION" OUT="$out" ./scripts/build.sh
+          }
+          build linux amd64
+          build linux arm64
+          build darwin amd64
+          build darwin arm64
+          build windows amd64 .exe
+      - name: Write checksums
+        run: |
+          set -eu
+          cd dist
+          for f in graphpulse-*; do
+            sha256sum "$f"
+          done > checksums.txt
+          sha256sum -c checksums.txt
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v3.1.6'
+      - name: Sign checksums
+        run: |
+          cosign sign-blob --yes \
+            --bundle dist/checksums.txt.sigstore.json \
+            dist/checksums.txt
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" dist/* \
+            --draft \
+            --title "GraphPulse $VERSION" \
+            --generate-notes

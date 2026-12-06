@@ -191,7 +191,7 @@ func TestMetricsEndpoint(t *testing.T) {
 	}
 	text := string(body)
 	want := []string{
-		fmt.Sprintf(`graphpulse_build_info{version=%q} 1`, "v0.2.0"),
+		fmt.Sprintf(`graphpulse_build_info{version=%q} 1`, "v0.1.0"),
 		"graphpulse_start_time_seconds ",
 		"graphpulse_http_requests_in_flight ",
 		`graphpulse_http_requests_total{method="GET",path="/",status="200"} 1`,

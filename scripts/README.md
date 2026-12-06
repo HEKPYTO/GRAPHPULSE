@@ -30,7 +30,7 @@ pinned digests, CA bundle, and size cap. Raw data is never committed.
 
 `build.sh` builds the CLI with `CGO_ENABLED=0`, `-trimpath`, and VCS stamping.
 `VERSION` sets the string injected as `main.version`, and `OUT` sets the output
-path. Defaults are `v0.2.0` and `graphpulse`.
+path. Defaults are `v0.1.0` and `graphpulse`.
 
 ```sh
 scripts/build.sh

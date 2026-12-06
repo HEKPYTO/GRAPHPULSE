@@ -10,6 +10,10 @@
 !spec/
 !tests/
 !results/
+!operations/
+!security/
+!release/
+!verification/
 !scripts/
 !.github/
 !.githooks/

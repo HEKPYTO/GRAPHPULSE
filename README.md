@@ -1,6 +1,7 @@
 # GraphPulse
 
 [![CI](https://github.com/HEKPYTO/GRAPHPULSE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HEKPYTO/GRAPHPULSE/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/HEKPYTO/GRAPHPULSE?sort=semver)](https://github.com/HEKPYTO/GRAPHPULSE/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue)](https://go.dev/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -10,7 +11,7 @@ once, keeps a fixed-size sample of the edges, and reports binned degree-wise clu
 drift alert. The estimator is an independent implementation from the published description of BOLIDE
 (arXiv:2609.23489v1, preprint).
 
-Status: `v0.2.0`. Stable CLI and server. The estimator, drift alert, report card, and
+Status: `v0.1.0`. Stable CLI and server. The estimator, drift alert, report card, and
 zero-JavaScript page are covered by race tests, fuzzing, a soak run, and reproducible-build checks.
 The estimates are structural summaries, not entity verdicts.
 
@@ -65,6 +66,13 @@ evidence, regenerate only the card:
 git diff --exit-code results/
 ```
 
+## Production use
+
+- Deployment, capacity, compatibility, and recovery: [operations](operations/README.md).
+- Vulnerability response and supported versions: [security](security/README.md).
+- Release artifacts and signature verification: [release](release/README.md).
+- Claims mapped to tests and artifacts: [verification](verification/README.md).
+
 ## Use your own stream
 
 The input is a plain or gzip edge file with two or three whitespace-separated fields per line,
@@ -82,15 +90,16 @@ missing pinned corpus exits 2 with the expected SHA-256 and the fetch command.
 
 ## Measured results
 
-Measured on 2026-12-05 on an Apple arm64 host with Go 1.27.4, and verified in a Linux `golang:1.27`
-container with no network. These are our numbers, not paper numbers.
+Measured on 2026-12-06 on an Apple M2 with Go 1.27.4; CI verifies the same tests on Ubuntu. These are
+our numbers, not paper numbers.
 
 | Check | Result |
 |---|---|
 | `go test ./... -count=1` | pass, macOS and Linux |
-| `go test -race ./... -count=1` | pass |
-| `bench` on 1,999,945 synthetic edges | 88.9 to 90.3 MB peak RSS against a 256 MB budget |
-| 1M-edge estimator benchmark | 2.3 s, 52 MB allocated, 401,814 allocations (baseline 3.1 s, 177 MB, 5.58M allocations) |
+| `go test -race -short ./... -count=1` | pass |
+| `bench` on 1,999,945 synthetic edges | 87.75 MB peak RSS against a 256 MB budget |
+| 1M-edge estimator benchmark | 0.943 s, 58.2 MB allocated, 401,807 allocations |
+| Loopback serve, 20,000 requests, 64 clients | 23,354 req/s, p99 6 ms, 22.8 MB RSS |
 | Public corpus, 14,484 canonical edges | NDCC RHAS 0.3469, WDCC RHAS 0.3806 |
 | Injected drift, 699,945 edges, 100,000-edge windows | alert at window 5, distance 2.758 against threshold 0.20 |
 | Report card regeneration | byte-identical across two runs |
@@ -98,6 +107,13 @@ container with no network. These are our numbers, not paper numbers.
 RHAS compares the approximate one-pass sample with the exact distribution on the pinned graph. The
 drift distance is a structural signal only. Budget RSS is the declared budget from `synthetic-10x`;
 `bench` reports measured peak RSS.
+
+## Release verification
+
+Each release attaches Linux, macOS, and Windows binaries, `checksums.txt`, and a keyless cosign
+bundle. Verify the checksums and signature with [release](release/README.md). The build is
+reproducible with `scripts/reproducible-build.sh`, and the release workflow runs the test, race, vet,
+and reproducible-build gates before creating artifacts.
 
 ## Operations and capacity
 
@@ -125,9 +141,20 @@ Caps are configurable in `spec/estimator.toml` under `[resource]`. A stream beyo
 typed error; it does not grow without bound. The exact oracle is offline-only because it keeps full
 adjacency. There is no checkpoint format: replay means rerunning from edge 0 with the same seed.
 
-The measured envelope is 2M edges at 90 MB peak RSS, 1M distinct chain nodes at 49 MB allocated, and
-about 430k edges/s on an M2. The 100M-edge and high-cardinality upper bounds are not yet measured and
-are not claimed.
+The measured envelope is 2M edges at 87.8 MB peak RSS, a 1M-edge benchmark at 58.2 MB allocated and
+about 1.06M edges/s on an M2, and 23,354 loopback requests/s at 64 clients. The 100M-edge and
+high-cardinality upper bounds are not measured and are not claimed.
+
+## Compatibility and support
+
+GraphPulse follows Semantic Versioning. Before 1.0, minor releases may change CLI flags, report
+fields, or configuration keys; patch releases preserve them. The stable CLI and HTTP surface, upgrade
+and rollback steps, and support boundaries are in [operations](operations/README.md). The latest
+`v0.1.x` release receives security fixes through the process in [security](security/README.md).
+
+Verified: local benchmark, race, fuzz, soak, loopback load, and reproducible builds. Not verified:
+external users, internet-facing load, 100M-edge streams, checkpoint/resume, TLS termination,
+authentication, and multi-tenant isolation.
 
 ## Development
 
@@ -155,6 +182,10 @@ the reproducible build check. Workflows live in `.github/workflows/`; dependency
 - [src](src/README.md): estimator, ingest, drift, report, web, and support packages.
 - [spec](spec/README.md): estimator fact record, provenance, parameters, and corpora.
 - [results](results/README.md): generated reports and regeneration rules.
+- [operations](operations/README.md): deployment, capacity, compatibility, and recovery.
+- [security](security/README.md): supported versions and vulnerability response.
+- [release](release/README.md): artifacts, signatures, and release process.
+- [verification](verification/README.md): claims mapped to tests and artifacts.
 - [scripts](scripts/README.md): pinned corpus fetch and SHA-256 verification.
 - [tests](tests/README.md): public-seam regression suite.
 - [.githooks](.githooks/README.md): pre-commit checks.

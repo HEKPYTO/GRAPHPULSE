@@ -278,7 +278,7 @@ func TestVersionReportsBuildVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit=%d stderr=%q", code, stderr)
 	}
-	if stdout != "graphpulse v0.2.0\n" {
+	if stdout != "graphpulse v0.1.0\n" {
 		t.Fatalf("version = %q", stdout)
 	}
 	if stderr != "" {

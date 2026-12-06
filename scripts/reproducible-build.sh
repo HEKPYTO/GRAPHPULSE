@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-VERSION="${VERSION:-v0.2.0}"
+VERSION="${VERSION:-v0.1.0}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

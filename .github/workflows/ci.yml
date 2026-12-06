@@ -47,7 +47,7 @@ jobs:
               *) echo "disallowed markdown file: $file" >&2; exit 1 ;;
             esac
           done < <(git ls-files -z '*.md')
-          for dir in cmd cmd/graphpulse tests/testdata src src/config src/estimator src/ingest src/mem src/observability src/oracle src/rhas src/synth src/drift src/report src/web spec spec/corpus tests results scripts; do
+          for dir in cmd cmd/graphpulse tests/testdata src src/config src/estimator src/ingest src/mem src/observability src/oracle src/rhas src/synth src/drift src/report src/web spec spec/corpus tests results operations security release verification scripts; do
             test -f "$dir/README.md" || { echo "missing $dir/README.md" >&2; exit 1; }
           done
       - name: Policy checks
